@@ -1,6 +1,6 @@
 // Launcher UI for the mod manager.
-import { catalogue, modState, applyPreset, setEnabled, settingValue, setSetting, storeSettingFile, installMod, removeMod, isLangOk, enabledMods, ModEntry } from './mods';
-import type { ModSetting } from '../mods/types';
+import { catalogue, modState, applyPreset, setEnabled, settingValue, setSetting, storeSettingFile, installMod, removeMod, isLangOk, enabledMods, neededPacks, packFile, removePacks, downloadPack, ModEntry } from './mods';
+import type { ModDownload, ModManifest, ModSetting } from '../mods/types';
 
 interface Ctx { t: (k: string) => string; ui: () => 'en' | 'de'; lang: () => string; modal: (title: string, text: string, type: number) => Promise<number>; }
 let ctx: Ctx | null = null;
@@ -58,14 +58,49 @@ function modRow(e: ModEntry, lang: string, L: (o: any, k: string) => string) {
   const row = el('div', { className: 'mod' + (enabled ? '' : ' off') + (ok ? '' : ' na') }, head);
   if (enabled && m.settings?.length) {
     const box = el('div', { className: 'mod-settings' });
-    const fields: [ModSetting, HTMLElement][] = [];
+    const fields: [ModSetting, HTMLElement][] = []; const dl = m.downloads?.length ? downloads(m, lang, L) : null;
     // settings with "when" are only shown while the settings they depend on have those values
-    const refresh = () => { for (const [s, f] of fields) f.hidden = !!s.when && Object.entries(s.when).some(([k, want]) => { const dep = m.settings!.find((x) => x.key === k); return !dep || String(settingValue(m.id, dep)) !== String(want); }); };
+    const refresh = () => { dl?.update(); for (const [s, f] of fields) f.hidden = !!s.when && Object.entries(s.when).some(([k, want]) => { const dep = m.settings!.find((x) => x.key === k); return !dep || String(settingValue(m.id, dep)) !== String(want); }); };
     for (const s of m.settings) { const f = settingField(m.id, s, L, refresh); fields.push([s, f]); box.append(f); }
+    if (dl) box.append(dl.box);
     refresh();
     row.append(box);
   }
   return row;
+}
+
+// the parts a mod downloads: what is missing for the present settings, a button to get it, and what is stored
+const running = new Map<string, { stop: AbortController; text: string; part: number; show: () => void }>();
+const errors = new Map<string, string>();
+function downloads(m: ModManifest, lang: string, L: (o: any, k: string) => string) {
+  const { t } = ctx!; const box = el('div', { className: 'mod-dl' }); const mb = (n: number) => (n / 1048576 < 10 ? (n / 1048576).toFixed(1) : (n / 1048576).toFixed(0)) + ' MB';
+  let turn = 0;
+  const update = async () => {
+    const run = running.get(m.id);
+    if (run) {
+      run.show = () => { text.textContent = run.text; bar.style.width = (run.part * 100).toFixed(1) + '%'; };
+      const text = el('span'), bar = el('i');
+      box.replaceChildren(text, el('div', { className: 'bar' }, bar), el('button', { className: 'btn small ghost', textContent: t('urlCancel'), onclick: () => run.stop.abort() })); run.show(); return;
+    }
+    const me = ++turn; const need = neededPacks(m, lang), missing: ModDownload[] = [], stored: number[] = [];
+    for (const d of m.downloads!) { const f = await packFile(m.id, d); if (f) stored.push(f.size); else if (need.includes(d)) missing.push(d); }
+    if (me !== turn) return;
+    const kids: Node[] = []; const total = missing.reduce((s, d) => s + d.size, 0);
+    if (errors.has(m.id)) kids.push(el('span', { className: 'err', textContent: `${t('dlFailed')} ${errors.get(m.id)}` }));
+    if (missing.length) kids.push(el('span', { textContent: t('packMissing').replace('{p}', missing.map((d) => L(d, 'label')).join(', ')) }),
+      el('button', { className: 'btn small', textContent: `${t('urlGo')} (${mb(total)})`, onclick: async () => {
+        errors.delete(m.id); const r = { stop: new AbortController(), text: '', part: 0, show: () => {} }; running.set(m.id, r); void update();
+        try {
+          let before = 0;
+          for (const d of missing) { await downloadPack(m.id, d, (n) => { r.part = Math.min(1, (before + n) / total); r.text = `${L(d, 'label')}: ${mb(before + n)} / ${mb(total)}`; r.show(); }, r.stop.signal); before += d.size; }
+        } catch (e: any) { if (e?.name !== 'AbortError') errors.set(m.id, e?.message === 'blocked' ? t('dlOffline') : String(e?.message || e)); }
+        running.delete(m.id); renderMods();
+      } }));
+    if (stored.length) kids.push(el('span', { className: 'ok', textContent: t('packStored').replace('{s}', mb(stored.reduce((a, b) => a + b, 0))) }),
+      el('button', { className: 'btn small ghost', textContent: t('remove'), onclick: async () => { await removePacks(m.id); void update(); } }));
+    box.replaceChildren(...kids); box.hidden = !kids.length;
+  };
+  return { box, update: () => void update() };
 }
 
 function settingField(id: string, s: ModSetting, L: (o: any, k: string) => string, changed: () => void) {

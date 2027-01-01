@@ -27,6 +27,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build:min
+      # the downloads of the "Free art and sound" mod: CC0 art from another project, repacked here (see tools/freeart.mjs)
+      - id: freeart
+        uses: actions/cache@v4
+        with: { path: build/freeart, key: "freeart-${{ hashFiles('tools/freeart.mjs') }}" }
+      - if: steps.freeart.outputs.cache-hit != 'true'
+        run: node tools/freeart.mjs build/freeart
+      - run: cp -r build/freeart dist/web/freeart
       - run: find dist/web -name '*.map' -delete
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

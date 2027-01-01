@@ -1,0 +1,150 @@
+{
+ "id": "free-art",
+ "name": "Free art and sound",
+ "name_de": "Freie Grafik und freier Ton",
+ "version": "1.0",
+ "author": "Project Sunburn; art and sound by Holiday Free Data (CC0)",
+ "category": "Content",
+ "priority": -100,
+ "description": "A complete second look for the game: new pictures, films, voices, sounds and music from the free Holiday Free Data project. Choose for each what comes from your disc and what is free. Rules, prices, texts and saved games stay as they are. Also fills in the films and voices that small \"RIP\" versions lack.",
+ "description_de": "Ein komplett neues Aussehen für das Spiel: neue Bilder, Filme, Stimmen, Geräusche und Musik aus dem freien Projekt Holiday Free Data. Wähle einzeln, was von deiner CD kommt und was frei ist. Regeln, Preise, Texte und Spielstände bleiben, wie sie sind. Ergänzt auch die Filme und Stimmen, die kleinen „RIP“-Versionen fehlen.",
+ "script": "script.js",
+ "settings": [
+  {
+   "key": "pictures",
+   "type": "select",
+   "label": "Pictures",
+   "label_de": "Bilder",
+   "default": "all",
+   "options": [
+    {
+     "value": "all",
+     "label": "Free, everywhere",
+     "label_de": "Frei, überall"
+    },
+    {
+     "value": "island",
+     "label": "Free island, original windows",
+     "label_de": "Freie Insel, originale Fenster"
+    },
+    {
+     "value": "windows",
+     "label": "Original island, free windows",
+     "label_de": "Originale Insel, freie Fenster"
+    },
+    {
+     "value": "original",
+     "label": "Original",
+     "label_de": "Original"
+    }
+   ]
+  },
+  {
+   "key": "sounds",
+   "type": "toggle",
+   "label": "Free sound effects",
+   "label_de": "Freie Geräusche",
+   "default": true
+  },
+  {
+   "key": "music",
+   "type": "toggle",
+   "label": "Free music",
+   "label_de": "Freie Musik",
+   "default": false
+  },
+  {
+   "key": "speech",
+   "type": "toggle",
+   "label": "Free voices",
+   "label_de": "Freie Stimmen",
+   "default": false
+  },
+  {
+   "key": "films",
+   "type": "toggle",
+   "label": "Free films",
+   "label_de": "Freie Filme",
+   "default": false
+  }
+ ],
+ "downloads": [
+  {
+   "id": "pictures",
+   "label": "Pictures",
+   "label_de": "Bilder",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/pictures-1.zip",
+   "size": 8832877,
+   "when": {
+    "pictures": [
+     "all",
+     "island",
+     "windows"
+    ]
+   }
+  },
+  {
+   "id": "sounds",
+   "label": "Sound effects",
+   "label_de": "Geräusche",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/sounds-1.zip",
+   "size": 484945,
+   "when": {
+    "sounds": true
+   }
+  },
+  {
+   "id": "music",
+   "label": "Music",
+   "label_de": "Musik",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/music-1.zip",
+   "size": 331497,
+   "when": {
+    "music": true
+   }
+  },
+  {
+   "id": "speech-en",
+   "label": "English voices",
+   "label_de": "Englische Stimmen",
+   "lang": "en",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/speech-en-1.zip",
+   "size": 9272911,
+   "when": {
+    "speech": true
+   }
+  },
+  {
+   "id": "speech-de",
+   "label": "German voices",
+   "label_de": "Deutsche Stimmen",
+   "lang": "de",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/speech-de-1.zip",
+   "size": 9432367,
+   "when": {
+    "speech": true
+   }
+  },
+  {
+   "id": "films",
+   "label": "Films",
+   "label_de": "Filme",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/films-1.zip",
+   "size": 138789502,
+   "when": {
+    "films": true
+   }
+  },
+  {
+   "id": "films-en",
+   "label": "Films, English extras",
+   "label_de": "Filme, englische Extras",
+   "lang": "en",
+   "url": "https://emil007.github.io/Project-Sunburn/freeart/films-en-1.zip",
+   "size": 64031507,
+   "when": {
+    "films": true
+   }
+  }
+ ]
+}

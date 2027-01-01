@@ -87,6 +87,8 @@ export class ModRuntime {
       log: (...a: any[]) => rt.log(`[${id}] ` + a.join(' ')),
       file: (path: string) => m.files.find(x => x.path.toLowerCase() === path.toLowerCase())?.data ?? null,
       text: (path: string) => { const d = m.files.find(x => x.path.toLowerCase() === path.toLowerCase())?.data; return d ? new TextDecoder('latin1').decode(d) : null; },
+      // a downloaded part (mod.json "downloads"): { list(), has(path), read(path) }, or null when it isn't there
+      pack: (part: string) => m.packs?.[part] ?? null,
       get host() { return { ...rt.host }; },
       toUI: (data: any) => rt.toUI({ mod: id, data }),
       setScreenSize: (w: number, h: number) => { rt.screen = { w: Math.min(3840, Math.max(640, w | 0)), h: Math.min(2160, Math.max(480, h | 0)) }; },

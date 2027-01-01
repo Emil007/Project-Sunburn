@@ -1,7 +1,8 @@
 // Mod manager (UI thread): catalogue of built-in and installed mods, enable state, settings,
 // import of user mods (.zip or folder) into OPFS, and assembly of the active mod list at game start.
 import { unzipSync } from 'fflate';
-import type { ActiveMod, ModManifest, ModSetting } from '../mods/types';
+import { get as fetchAny } from './download';
+import type { ActiveMod, ModDownload, ModManifest, ModSetting } from '../mods/types';
 
 export interface ModEntry { manifest: ModManifest; builtin: boolean; }
 interface ModState { initialized: boolean; enabled: Record<string, boolean>; settings: Record<string, Record<string, any>>; seen?: string[]; }
@@ -118,6 +119,28 @@ async function readSettingFile(id: string, key: string): Promise<Uint8Array | nu
   try { return new Uint8Array(await (await (await d.getFileHandle(key)).getFile()).arrayBuffer()); } catch { return null; }
 }
 
+// ---- large parts a mod downloads when the player asks for them (mod.json "downloads"), kept in OPFS: modpacks/<id>/<file name> ----
+const packName = (d: ModDownload) => d.url.split('/').pop()!;
+const same = (have: any, want: any) => (Array.isArray(want) ? want : [want]).some((w) => String(w) === String(have));
+/** the parts the mod needs with its present settings for this game version */
+export const neededPacks = (m: ModManifest, lang: string) => (m.downloads || []).filter((d) => (!d.lang || d.lang === lang)
+  && Object.entries(d.when || {}).every(([k, want]) => { const s = m.settings?.find((x) => x.key === k); return !!s && same(settingValue(m.id, s), want); }));
+export async function packFile(id: string, d: ModDownload): Promise<File | null> {
+  const dir = await opfsDir(['modpacks', id]); if (!dir) return null;
+  try { const f = await (await dir.getFileHandle(packName(d))).getFile(); return f.size ? f : null; } catch { return null; }
+}
+export async function removePacks(id: string) { const p = await opfsDir(['modpacks']); if (p) try { await p.removeEntry(id, { recursive: true }); } catch { /* none */ } }
+export async function downloadPack(id: string, d: ModDownload, progress: (bytes: number) => void, signal: AbortSignal) {
+  const dir = await opfsDir(['modpacks', id], true); if (!dir) throw new Error('storage unavailable');
+  const r = await fetchAny(d.url, undefined, signal); if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+  const parts: Uint8Array[] = []; let n = 0; const rd = r.body.getReader();
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; progress(n); }
+  const blob = new Blob(parts as BlobPart[]); const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer()), tail = new Uint8Array(await blob.slice(-22, -18).arrayBuffer());
+  // a complete .zip starts with "PK" and ends with its end record (no comment): a cut-off download or an error page does not
+  if (head[0] !== 0x50 || head[1] !== 0x4b || tail[0] !== 0x50 || tail[1] !== 0x4b || tail[2] !== 5 || tail[3] !== 6) throw new Error('incomplete download');
+  const fh = await dir.getFileHandle(packName(d), { create: true }); const w = await (fh as any).createWritable(); await w.write(blob); await w.close();
+}
+
 const isLangOk = (m: ModManifest, lang: string) => !m.languages || !m.languages.length || m.languages.includes(lang as any);
 export const enabledMods = (lang: string) => [...catalogue.values()]
   .filter((e) => (modState.enabled[e.manifest.id] || (e.builtin && e.manifest.hidden)) && isLangOk(e.manifest, lang))
@@ -143,7 +166,9 @@ export async function buildActive(lang: string): Promise<ActiveMod[]> {
         if (data) files.push({ path: `@setting/${s.key}`, data }); else settings[s.key] = '';
       }
     }
-    out.push({ manifest: m, files, settings });
+    const a: ActiveMod & { packFiles?: Record<string, Blob> } = { manifest: m, files, settings };
+    for (const d of neededPacks(m, lang)) { const f = await packFile(m.id, d); if (f) (a.packFiles ||= {})[d.id] = f; }   // opened in the worker, one file at a time
+    out.push(a);
   }
   return out;
 }

@@ -17,6 +17,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/zoom.png" alt="The whole island on one screen, and the same resort at normal size" width="100%"><br><em>Zoom: the whole island on one screen, and the blue hotels on it at normal size</em></p>
 
+<p align="center"><img src="docs/screenshots/free-art.png" alt="The same place with the disc's pictures and with the free ones" width="100%"><br><em>Free art: the same place with the pictures from the disc, and with the free ones</em></p>
+
 <p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library and the mods" width="60%"><br><em>The launcher: your discs, mods and settings</em></p>
 
 > **Disclaimer: 100% AI.** This port (the Win16 runtime, the launcher, the mods, the tools and this
@@ -187,6 +189,7 @@ next start.
 | Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
 | Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
 | Rivals overview *(recommended)* | **F8**: every player with colour and money, and a chart of how the money developed during this session. Like the F9 cheat menu it is a window in the game's style that you can move by its title bar. |
+| Free art and sound | A complete second look: new pictures, films, voices, sounds and music from the free (CC0) [Holiday Free Data](https://github.com/maci0/holiday-free-data) project. Choose for each what comes from your disc and what is free; the pictures can also be mixed (free island with the original windows, or the other way round). The parts are downloaded from the mod's card (pictures 8 MB, voices 9 MB, films 130–195 MB). Rules, prices, texts and saves stay as they are, so the free voices may word a news report differently from the text on screen. It also gives the small "RIP" versions films and voices. |
 | Skip intros | Skip the intro film and/or the flight to the island after Start. |
 | Custom SoundFont | Play the music with your own .sf2/.sf3. |
 | Currency | Replace DM / £ in all game texts, e.g. with € (also $, ¥, CHF, öS, ₿, custom). Missing symbols are drawn into the game's own bitmap font. |

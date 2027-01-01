@@ -4,6 +4,7 @@
 |---|---|---|---|
 | **GeneralUser GS v2.0.3** SoundFont by S. Christian Collins | MIDI music | GeneralUser GS License v2.0 (free use and redistribution) | `web/soundfont/GeneralUser-GS.sf2`, license in `web/soundfont/LICENSE.txt` |
 | **DejaVu Sans** glyphs (rendered to bitmaps by `tools/genfont.py`) | Windows system fonts | Bitstream Vera Fonts license + public-domain DejaVu changes | `src/win16/fontdata.json` |
+| **Holiday Free Data** by maci0 and contributors, https://github.com/maci0/holiday-free-data | Pictures, films, voices, sounds and music of the "Free art and sound" mod | CC0 1.0 (public domain) | not in this repository; repacked by `tools/freeart.mjs` and downloaded on request |
 | **spessasynth_lib** | SoundFont synthesizer (bundled into the build) | Apache-2.0 | npm dependency |
 | **fflate** | Reading mod `.zip` files (bundled into the build) | MIT | npm dependency |
 | **Electron**, **electron-builder** | Desktop apps (Windows, macOS, Linux) | MIT | npm dependency of `electron/` |

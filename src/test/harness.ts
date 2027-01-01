@@ -5,6 +5,7 @@ import { Win16 } from '../win16/win16';
 import { MemFS } from '../win16/vfs';
 import { openISO, openMDS, openCUE, openFolder, Disc, ByteSource } from '../assets/disc';
 import { unzipSync } from 'fflate';
+import { ZipReader } from '../assets/zip';
 import { buildInstall, DiscFS } from '../assets/install';
 import { ModRuntime } from '../mods/runtime';
 import type { ActiveMod } from '../mods/types';
@@ -67,7 +68,10 @@ const loadModDir = (dir: string, settings: Record<string, any> = {}): ActiveMod 
   const walk = (d: string, pre: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name), pre + e.name + '/'); else files.push({ path: pre + e.name, data: new Uint8Array(fs.readFileSync(path.join(d, e.name))) }); } };
   walk(dir, '');
   const s: Record<string, any> = {}; for (const st of manifest.settings || []) s[st.key] = st.default; Object.assign(s, settings);
-  return { manifest, files, settings: s };
+  // downloaded parts: --packs <folder with <part>.zip files>
+  const packs: Record<string, ZipReader> = {};
+  if (opt('packs')) for (const d of manifest.downloads || []) { const f = path.join(opt('packs'), d.url.split('/').pop()!); if (!fs.existsSync(f)) continue; const fd = fs.openSync(f, 'r'); packs[d.id] = new ZipReader({ size: fs.fstatSync(fd).size, read: (o, l) => { const b = Buffer.alloc(Math.min(l, fs.fstatSync(fd).size - o)); fs.readSync(fd, b, 0, b.length, o); return new Uint8Array(b); } }); }
+  return { manifest, files, settings: s, packs };
 };
 const modList: ActiveMod[] = opt('mods') ? opt('mods').split(/,(?![^{]*})/).map(m => { const i = m.indexOf('='); const id = i < 0 ? m : m.slice(0, i), js = i < 0 ? '' : m.slice(i + 1); return loadModDir(path.join('web/mods', id), js ? JSON.parse(js) : {}); }) : [];
 const res = opt('res', '640x480').split('x').map(Number);

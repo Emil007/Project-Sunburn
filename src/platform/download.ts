@@ -22,7 +22,7 @@ let proxy = '';
 /** optional proxy for the web version: a URL prefix the target URL is appended to (encoded), e.g. a
  *  Cloudflare Worker from tools/cors-proxy. It must answer with CORS headers. */
 export function setDownloadProxy(p: string) { proxy = p.trim(); }
-async function get(url: string, referer?: string, signal?: AbortSignal): Promise<Response> {
+export async function get(url: string, referer?: string, signal?: AbortSignal): Promise<Response> {
   if (isElectron) {
     const q = new URLSearchParams({ u: url }); if (referer) q.set('r', referer);
     const r = await fetch('/__fetch?' + q, { signal });

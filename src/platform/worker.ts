@@ -4,6 +4,7 @@ import type { Platform, InputEvent, CursorImage } from '../win16/platform';
 import { openISO, openMDS, openCUE, openFolder, FolderDisc, Disc, ByteSource } from '../assets/disc';
 import { buildInstall, DiscFS, detectLanguage, folderMissing } from '../assets/install';
 import { unzipSync } from 'fflate';
+import { ZipReader } from '../assets/zip';
 import { smfDurationMs } from '../media/smf';
 import { ModRuntime } from '../mods/runtime';
 import type { ActiveMod } from '../mods/types';
@@ -91,6 +92,13 @@ function run(cfg: StartConfig) {
   const cursorBuf = new Uint8Array(cfg.cursorSab);
   const disc = openDisc(cfg.files);
   const inst = buildInstall(disc, { videoHi: cfg.videoHi, soundHi: cfg.soundHi });
+  for (const m of ((cfg as any).mods || []) as (ActiveMod & { packFiles?: Record<string, Blob> })[]) {
+    const frs = new FileReaderSync(); m.packs = {};
+    for (const [id, b] of Object.entries(m.packFiles || {})) {
+      try { m.packs[id] = new ZipReader({ size: b.size, read: (o, l) => new Uint8Array(frs.readAsArrayBuffer(b.slice(o, Math.min(b.size, o + l)))) }); }
+      catch (e: any) { post({ t: 'log', s: `[${m.manifest.id}] ${id}: ${e?.message || e}` }); }
+    }
+  }
   const rt = new ModRuntime(((cfg as any).mods || []) as ActiveMod[], inst.lang, (s) => post({ t: 'log', s }), (cfg as any).host);
   rt.toUI = (data) => post({ t: 'modstatus', data } as any);
   rt.pendingCommands = modCommands; deliverNow = () => rt.deliverCommands();

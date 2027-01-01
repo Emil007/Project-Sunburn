@@ -24,10 +24,22 @@ export interface ModManifest {
   priority?: number;                     // load order (higher = later = wins)
   recommended?: boolean; experimental?: boolean;
   conflicts?: string[];
+  /** large extra parts the player downloads from the mod's card; the script reads them with api.pack(id) */
+  downloads?: ModDownload[];
   files?: string[];                      // filled in by the loader: every file in the package
 }
+export interface ModDownload {
+  id: string; label: string; label_de?: string;
+  url: string;                           // a .zip; its address must allow downloads from web pages (CORS)
+  size: number;                          // bytes, shown before the download
+  lang?: 'en' | 'de';                    // only for this game version
+  when?: Record<string, any>;            // needed while the settings have these values (a list = any of them)
+}
+/** one file of a downloaded part at a time */
+export interface ModPack { list(): string[]; has(path: string): boolean; read(path: string): Uint8Array | null; }
 export interface ActiveMod {
   manifest: ModManifest;
   files: { path: string; data: Uint8Array }[]; // package files (relative, '/' separated)
   settings: Record<string, any>;
+  packs?: Record<string, ModPack>;              // downloaded parts (see ModManifest.downloads)
 }

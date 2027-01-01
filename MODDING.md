@@ -80,6 +80,23 @@ show a setting only while other settings of the mod have those values.
 
 Settings take effect when the game starts.
 
+### Large downloads
+
+Big files don't have to be in the mod. List them under `"downloads"` and the mod's card offers to fetch
+them; they stay on the player's device:
+
+```json
+"downloads": [
+  { "id": "pictures", "label": "Pictures", "url": "https://example.org/pictures-1.zip", "size": 8800000,
+    "when": { "pictures": ["all", "island"] }, "lang": "en" }
+]
+```
+
+`when` (settings, a list means any of the values) and `lang` say when the part is needed. The address must
+be a `.zip` and allow downloads from web pages (CORS). Give a new version a new file name. `script.js`
+reads single files with `api.pack('pictures').read('folder/file.bmp')`; it gets `null` from `api.pack`
+when the part isn't there, so fall back to the disc.
+
 ---
 
 ## Replacing game files: `cd/` and `hd/`
@@ -162,6 +179,7 @@ api.disk     // { list(dir), read(path), remove(path) } the game's C: drive (sav
 api.setSpeed(f, ms)  // the player's speed factor 0.25 … 100 for the timers with interval ms (0: all timers under 500 ms)
 api.holdSpeed(f, ms) // hold the speed for a while (0 = stopped); holdSpeed(null) lets go and the player's speed is back
 api.onDraw((px, w, h) => { … })  // draw on top of each presented frame (Uint32Array RGBA, w×h)
+api.pack('pictures')             // a downloaded part (see "Large downloads"): { list(), has(path), read(path) } or null
 api.shared                       // an object all active mods share, to offer each other functions (e.g. shared.scrollIsland)
 api.onInput((e) => consumed)     // see input before the game: { type, x, y, button, vk }; return true to swallow it
 api.redraw()     // present a new frame now (e.g. after your onDraw output changed)

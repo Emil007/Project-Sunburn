@@ -180,7 +180,7 @@ api.onLoad((ctx) => {
 // continues the pattern from tileStart with period tileLength, then the original end cap is appended.
 const chrome = {
   'MENULEI3.BMP': { x: [DW - 32, 8, 100, 300] },          // title bar (grass)
-  'STATUSLE.BMP': { x: [DW, 0, 0, 64] },                  // money/date bar (wood boards)
+  'STATUSLE.BMP': { x: [DW, 0, 512, 128] },               // money/date bar (wood boards)
   'BUTTOFF.BMP':  { x: [DW, 0, 75, 13], planks: true },   // toolbar: continued with the info bar's wooden planks
   'BUTTON.BMP':   { x: [DW, 0, 75, 13], planks: true },
   'SCROWEOS.BMP': { x: [DW - 16 - 219 + 3, 20, 79, 62] }, // horizontal scrollbar track
@@ -245,8 +245,8 @@ function planks(bmp, orig, drive) {
   }
   for (let y = 0; y < ah; y++) {
     const sy = Math.min(sh - 1, Math.floor(y * sh / ah));
-    const srow = s.off + (s.h > 0 ? sh - 1 - sy : sy) * sstride, drow = a.off + (a.h > 0 ? ah - 1 - y : y) * astride;
-    for (let x = o.w; x < a.w; x++) bmp[drow + x] = map[src[srow + ((x - o.w) % 64)]];
+    const srow = 512 + s.off + (s.h > 0 ? sh - 1 - sy : sy) * sstride, drow = a.off + (a.h > 0 ? ah - 1 - y : y) * astride;
+    for (let x = o.w; x < a.w; x++) bmp[drow + x] = map[src[srow + ((x - o.w) % 128)]];
   }
 }
 
