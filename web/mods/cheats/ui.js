@@ -1,6 +1,7 @@
 // Cheat menu (F9). Draws the panel and sends commands to script.js, which changes the game.
 const CMD = { MONEY: 1, FREEZE_MONEY: 2, KEEP_WIN: 3, NEXT_BUILDING: 4, ALL_BUILDINGS: 5, NEXT_AUCTION: 6, ALL_ATTRACTIONS: 7,
-  SKIP_DAYS: 8, FREEZE_TIME: 9, BANKRUPT: 10, STATE: 11, STOP_FF: 12 };
+  SKIP_DAYS: 8, FREEZE_TIME: 9, BANKRUPT: 10, STATE: 11, STOP_FF: 12,
+  FINISH_SITES: 13, INSTANT_BUILD: 14 };
 const de = api.lang === 'de';
 const T = de ? {
   title: 'Cheats', close: 'Schließen (F9)', notInGame: 'Starte oder lade zuerst ein Spiel.',
@@ -9,6 +10,7 @@ const T = de ? {
   keepWin: 'Original-Cheat ohne Strafe', keepWinHelp: 'Strg + Umschalt + Alt + G gibt im Original Geld, aber du kannst dann nicht mehr gewinnen. Hiermit schon.',
   menuNote: 'Cheats aus diesem Menü kosten dich nie den Sieg.',
   buildings: 'Gebäude', nextBuilding: 'Nächstes freischalten', allBuildings: 'Alle freischalten', left: (n) => `${n} noch gesperrt`,
+  finish: 'Baustellen fertigstellen', sites: (n) => n ? `${n} Baustelle${n > 1 ? 'n' : ''} in Arbeit` : 'Keine Baustellen', instant: 'Sofort bauen', instantHelp: 'Was du platzierst, steht sofort – auch bei angehaltener Zeit.',
   attractions: 'Sehenswürdigkeiten', nextAuction: 'Nächste Auktion starten', allAttractions: 'Alle ins Freizeit-Menü',
   auctionsLeft: (n) => `${n} Auktionen ausstehend`, auctionHelp: 'Die Auktion beginnt am nächsten Tag.',
   time: 'Zeit', week: 'Eine Woche', month: 'Einen Monat', year: 'Ein Jahr', ffLabel: 'Vorspulen (das Spiel läuft schnell, alles passiert wie sonst):', freezeTime: 'Zeit anhalten',
@@ -21,10 +23,11 @@ const T = de ? {
   keepWin: 'Original cheat without penalty', keepWinHelp: 'Ctrl + Shift + Alt + G gives money in the original, but then you can no longer win. With this on you still can.',
   menuNote: 'Cheats from this menu never cost you the win.',
   buildings: 'Buildings', nextBuilding: 'Unlock next', allBuildings: 'Unlock all', left: (n) => `${n} still locked`,
+  finish: 'Finish construction', sites: (n) => n ? `${n} building site${n > 1 ? 's' : ''} in progress` : 'No building sites', instant: 'Instant building', instantHelp: 'Whatever you place is finished at once, even with time frozen.',
   attractions: 'Attractions', nextAuction: 'Start next auction', allAttractions: 'All into the Attractions menu',
   auctionsLeft: (n) => `${n} auctions to come`, auctionHelp: 'The auction starts the next day.',
   time: 'Time', week: 'A week', month: 'A month', year: 'A year', ffLabel: 'Fast-forward (the game runs fast, everything happens as usual):', freezeTime: 'Freeze time',
-  freezeTimeHelp: 'The clock stops: no new days, construction waits. You can keep building.', ff: (n) => `Fast-forwarding … ${n} days to go`, ffPaused: 'Paused for the news or an auction – goes on afterwards.', stop: 'Stop',
+  freezeTimeHelp: 'The clock stops: no new days, construction waits. You can keep building (with “Instant building” it is finished too).', ff: (n) => `Fast-forwarding … ${n} days to go`, ffPaused: 'Paused for the news or an auction – goes on afterwards.', stop: 'Stop',
   rivals: 'Rivals', bankrupt: 'Bankrupt', broke: 'bankrupted', rivalsHelp: 'The rival goes bankrupt by the game\'s own rules and their property is auctioned.',
 };
 
@@ -70,6 +73,8 @@ function render() {
     el('h3', { className: 'inset', textContent: T.buildings }),
     el('div', { className: 'row' }, btn(T.nextBuilding, () => api.command(CMD.NEXT_BUILDING), !s.buildingsLeft), btn(T.allBuildings, () => api.command(CMD.ALL_BUILDINGS), !s.buildingsLeft)),
     help(T.left(s.buildingsLeft)),
+    el('div', { className: 'row' }, btn(T.finish, () => api.command(CMD.FINISH_SITES), !s.sites)), help(T.sites(s.sites)),
+    toggle(T.instant, s.instant, (v) => api.command(CMD.INSTANT_BUILD, v ? 1 : 0)), help(T.instantHelp),
 
     el('h3', { className: 'inset', textContent: T.attractions }),
     el('div', { className: 'row' }, btn(T.nextAuction, () => api.command(CMD.NEXT_AUCTION), !s.auctionsLeft), btn(T.allAttractions, () => api.command(CMD.ALL_ATTRACTIONS))),

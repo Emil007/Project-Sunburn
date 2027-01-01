@@ -8,11 +8,14 @@
 //  - attractions: landmarks are sold at auctions (events of type 1); "next" makes the next auction
 //    start tomorrow, "all" puts every landmark into the Attractions build menu at its starting bid
 //  - time: fast-forward by speeding up the game clock, or stop the clock
+//  - construction: every building site is a record with the days it still takes; the game's own
+//    "finish this building" routine is called for the player's sites (at once, or as they are placed)
 //  - rivals: a rival whose money is deeply negative goes bankrupt by the game's own rules
 //
 // Everything is located by code signatures, so it works with the English and the German release.
 const CMD = { MONEY: 1, FREEZE_MONEY: 2, KEEP_WIN: 3, NEXT_BUILDING: 4, ALL_BUILDINGS: 5, NEXT_AUCTION: 6, ALL_ATTRACTIONS: 7,
-  SKIP_DAYS: 8, FREEZE_TIME: 9, BANKRUPT: 10, STATE: 11, STOP_FF: 12 };
+  SKIP_DAYS: 8, FREEZE_TIME: 9, BANKRUPT: 10, STATE: 11, STOP_FF: 12,
+  FINISH_SITES: 13, INSTANT_BUILD: 14 };
 const FF_SPEED = 100;  // the game clock runs 100x as fast (the most the emulator keeps up with is about 40 days a second)
 const EV_SIZE = 0x34, TYPE_AUCTION = 1, TYPE_NEW_BUILDING = 6, CERTAIN = 1000000;
 const LANDMARK_PRICE = { 29: 120000, 30: 80000, 35: 1600000, 37: 1000000, 60: 3000000, 110: 500000, 108: 2000000, 125: 1200000, 126: 700000 };
@@ -20,7 +23,7 @@ const LANDMARK_PRICE = { 29: 120000, 30: 80000, 35: 1600000, 37: 1000000, 60: 30
 let A = null;          // addresses found in onLoad
 let menuFile = null, priceFile = null;
 const bankrupted = new Set();
-const st = { freezeMoney: false, frozenMoney: 0, keepWin: false, freezeTime: false, ff: 0, ffPaused: false, speedBefore: 1 };
+const st = { freezeMoney: false, frozenMoney: 0, keepWin: false, freezeTime: false, ff: 0, ffPaused: false, instant: false };
 
 const hex = (n) => n.toString(16);
 const word = (b, i) => b[i] | (b[i + 1] << 8);
@@ -42,6 +45,11 @@ api.onLoad((ctx) => {
       players: word(rd(count, 16), 14), flag: word(c, 15),
       addMoney: { off: word(c, 9), sel: word(c, 11) }, unlock: { off: word(u, 8), sel: word(u, 10) },
     };
+    // building sites: the daily countdown walks their list and calls the "finish" routine
+    const sites = one('sites', 'c8 08 00 00 a1 ?? ?? 8b 16 ?? ?? 89 46 fc 89 56 fe 8b 46 fc 0b 46 fe 75 03 e9 ?? ?? c4 7e fc 26 8b 45 09');
+    const owner = one('owners', '26 69 45 01 fb 00 c4 3e ?? ?? 03 f8 03 fa 26 8a 05 88 46 ff 80 7e ff 02');
+    const t = rd(sites, 0xe4), far = (i) => { if (t[i] !== 0x9a) throw new Error('building site routine not recognised'); return { off: word(t, i + 1), sel: word(t, i + 3) }; };
+    Object.assign(A, { sites: word(t, 5), infoBox: word(t, 0x4b), hideBox: far(0xd2), finish: far(0xdd), owners: word(rd(owner, 10), 8) });
     api.log(`ready: events [${hex(A.events)}] x${A.eventCount}, day [${hex(A.day)}], money [${hex(A.money)}], players [${hex(A.players)}], mark [${hex(A.flag)}]`);
   } catch (e) { api.log('not available: ' + e.message); A = null; }
   menuFile = ctx.readFile('D:\\DATA\\BAUMENU.DAT');
@@ -86,9 +94,35 @@ function safeNow() {
   return true;
 }
 const queue = [];
-const later = (fn) => queue.push(fn);
+// with the clock stopped the game may have nothing to do: an empty message to the main window wakes it
+const later = (fn) => {
+  queue.push(fn);
+  const m = api.win16.user.tops.find((t) => t.cls && t.cls.name === 'THauptschirm'); if (m) api.win16.user.post(m.h, 0, 0, 0);
+};
 for (const name of ['USER.GetMessage', 'USER.PeekMessage']) {
   api.wrapApi(name, (args, orig) => { while (queue.length && safeNow()) { try { queue.shift()(); } catch (e) { api.log('error: ' + e.message); } } return orig(args); });
+}
+
+// ---- building sites ----
+// record: +1 x, +3 y (first square), +5 days left, +7 the building it becomes, +9 next (far pointer)
+const ptr = (sel, off) => ({ off: M().r16(sel, off), sel: M().r16(sel, off + 2) });
+function ownSites() {
+  const own = ptr(ds(), A.owners), list = [];
+  for (let p = ptr(ds(), A.sites), n = 0; p.sel && n < 4000; p = ptr(p.sel, p.off + 9), n++) {
+    const x = M().r16(p.sel, p.off + 1), y = M().r16(p.sel, p.off + 3);
+    if (M().r8(own.sel, own.off + x * 251 + y) === 1) list.push(p);   // 1 = the player
+  }
+  return list;
+}
+function finishSites() {
+  const list = ownSites(); if (!list.length) return 0;
+  // the info box may show one of the sites: close it first, as the game does
+  const box = ptr(ds(), A.infoBox);
+  if (box.sel && M().r8(box.sel, box.off + 0x1e6)) api.call(A.hideBox.sel, A.hideBox.off, [[((box.sel << 16) | box.off) >>> 0, 4]]);
+  for (const p of list) api.call(A.finish.sel, A.finish.off, [[((p.sel << 16) | p.off) >>> 0, 4]]);
+  repaintAll();   // also with time frozen, when the game would not repaint by itself
+  api.log(`finished ${list.length} building site${list.length > 1 ? 's' : ''}`);
+  return list.length;
 }
 
 // ---- the cheats ----
@@ -209,6 +243,8 @@ api.onCommand((cmd, arg) => {
     case CMD.BANKRUPT: bankrupt(arg); break;
     case CMD.STATE: send(); break;
     case CMD.STOP_FF: stopFF(); break;
+    case CMD.FINISH_SITES: later(() => { finishSites(); send(); }); break;
+    case CMD.INSTANT_BUILD: st.instant = !!arg; send(); break;
   }
 });
 
@@ -218,7 +254,7 @@ function send() {
   const rivals = [];
   for (let p = 2; p <= playerCount(); p++) rivals.push({ p, name: nameOf(p), colour: colourOf(p), broke: bankrupted.has(p) });
   const s = { inGame: true, rivals, buildingsLeft: pending(TYPE_NEW_BUILDING).length, auctionsLeft: pending(TYPE_AUCTION).length,
-    freezeMoney: st.freezeMoney, keepWin: st.keepWin, freezeTime: st.freezeTime, ff: st.ff ? Math.max(0, st.ff - today()) : 0, ffPaused: st.ffPaused };
+    freezeMoney: st.freezeMoney, keepWin: st.keepWin, freezeTime: st.freezeTime, sites: ownSites().length, instant: st.instant, ff: st.ff ? Math.max(0, st.ff - today()) : 0, ffPaused: st.ffPaused };
   const j = JSON.stringify(s); if (j === lastSent) return; lastSent = j; api.toUI(s);
 }
 
@@ -227,6 +263,8 @@ api.onTick(() => {
   if (!inGame()) return;
   if (st.freezeMoney && moneyOf(1) !== st.frozenMoney) w32(ds(), A.money + 4, st.frozenMoney);
   if (st.keepWin && M().r8(ds(), A.flag)) M().w8(ds(), A.flag, 0);
+  // instant building: as soon as the player has placed something (never while dragging)
+  if (st.instant && !queue.length && ownSites().length) later(() => { if (finishSites()) send(); });
   if (st.ff) {
     if (today() >= st.ff) stopFF();
     else if (interrupted() !== st.ffPaused) { st.ffPaused = !st.ffPaused; ffRun(!st.ffPaused); if (st.ffPaused) repaintAll(); send(); }

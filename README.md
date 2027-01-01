@@ -127,11 +127,28 @@ routines, so everything that follows (news, auctions, bankruptcies) happens by t
 | Buildings: unlock next / all | The buildings that otherwise appear during the game (villas, the named hotels, clubs, …). "Next" is announced in the news the next day. |
 | Attractions: start next auction / all | Start the next landmark auction (it begins the next day), or put every landmark (Stonehenge, Eiffel Tower, …) into the Attractions menu at its auction starting price. |
 | Fast-forward a week / month / year | The game runs at up to 100× speed until the date is reached (a year takes about ten seconds), so construction, tourists, money and events all happen as usual. News and auctions pause it and play at normal speed; **Stop** ends it early. |
+| Finish construction | All your building sites are finished at once. Your rivals' sites are left alone. |
+| Instant building | Whatever you place is finished straight away, even with time frozen. |
 | Freeze time | The clock stops: no new days, construction waits. |
 | Rivals: bankrupt | Pick one computer player by name and colour. They go bankrupt by the game's own rules and their property is auctioned. You can't pick yourself. |
 
 Cheats from the menu never cost you the win. The game also has a hidden developer key in the German
 release: **Ctrl + Shift + Alt + N / M** make the game clock faster or slower.
+
+## Original bugs that are fixed
+
+On by default, switched off with *Settings → Fix mistakes of the original release*:
+
+* The English CD's music track "Floatin'" plays (it ended in "MCI error 275").
+* Fast double clicks count as two clicks while building, planting or raising land. The second was lost.
+* An earthquake no longer keeps flattening buildings ten times a second while the news is open.
+* Tents, kiosks and stands notice a road that is built after them. Roads matter: a building without one
+  within four squares is rated lower.
+* A runway is safe again after soft-soap sabotage is over. Every plane landing there kept crashing.
+
+Most of these were found thanks to the [VacationDestination](https://github.com/Doridian/VacationDestination)
+and [holidaydecomp](https://github.com/maci0/holidaydecomp) projects, which document how the game works
+inside. The fixes here are written for this project and contain none of their code.
 
 ## RecompLauncher
 [RecompLauncher](https://github.com/elripalda/RecompLauncher) can install, update and start Project
