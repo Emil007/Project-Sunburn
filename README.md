@@ -17,6 +17,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/zoom.png" alt="The whole island on one screen, and the same resort at normal size" width="100%"><br><em>Zoom: the whole island on one screen, and the blue hotels on it at normal size</em></p>
 
+<p align="center"><img src="docs/screenshots/advisor.png" alt="The island advisor explaining a hotel, with the island coloured by location" width="100%"><br><em>Island advisor: why a building is full or empty, and where the good places are (blue)</em></p>
+
 <p align="center"><img src="docs/screenshots/free-art.png" alt="The same place with the disc's pictures and with the free ones" width="100%"><br><em>Free art: the same place with the pictures from the disc, and with the free ones</em></p>
 
 <p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library, the achievements and the mods" width="90%"><br><em>The launcher: your discs, mods, achievements and settings</em></p>
@@ -160,6 +162,11 @@ On by default, switched off with *Settings → Fix mistakes of the original rele
 * Rivals bid sensibly at expensive auctions. Above about £8.6 million (21 million DM) of room to bid, the
   calculation overflowed. The developers fixed this themselves in the German re-release of October 1997.
 * A runway is safe again after soft-soap sabotage is over. Every plane landing there kept crashing.
+* When two rivals go bankrupt in the same month, both estates are auctioned, a month apart. The second one
+  used to overwrite the first, which was never sold (also fixed in the re-release, like the next two).
+* The clock no longer stands still for good if the news window is gone but the game still waits for it.
+* The Green Island scenario starts with advertising, yearly renovation and automatic compensation switched
+  off. All three were left on, with advertising at the highest level, and ate the starting money.
 
 Most of these were found thanks to the [VacationDestination](https://github.com/Doridian/VacationDestination)
 and [holidaydecomp](https://github.com/maci0/holidaydecomp) projects, which document how the game works
@@ -199,6 +206,7 @@ next start.
 | Autosave *(recommended)* | Saves on the 1st of every in‑game month as `AUTOyymm` and keeps the newest 5 (adjustable). Load them like any other save. |
 | Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
 | Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
+| Island advisor *(recommended)* | **L**: point at any building to see why it is full or empty: its condition, road, location and price, the demand on the island, and whether enough visitors can arrive at all. For your own buildings it suggests the rent that earns the most, and it lists your emptiest ones (a click goes there). It can also colour the whole island by how good each place is, or every building by how full it is. It calculates with the game's own formulas and only reads; the game plays exactly as before. |
 | Achievements *(recommended)* | 31 achievements, from the first finished building to winning every scenario, all nine landmarks and sixty years on one island. They pop up while you play; the list with your progress is on the start page. Cheats from the F9 menu switch them off until the next new island (fast-forward and frozen time are fine). Started from RecompLauncher, they also count in its *Recomp Achievements*. |
 | Rivals overview *(recommended)* | **F8**: every player with colour and money, and a chart of how the money developed during this session. Like the F9 cheat menu it is a window in the game's style that you can move by its title bar. |
 | Free art and sound | A complete second look: new pictures, films, voices, sounds and music from the free (CC0) [Holiday Free Data](https://github.com/maci0/holiday-free-data) project. Choose for each what comes from your disc and what is free; the pictures can also be mixed (free island with the original windows, or the other way round). The parts are downloaded from the mod's card (pictures 8 MB, voices 9 MB, films 130–195 MB). Rules, prices, texts and saves stay as they are, so the free voices may word a news report differently from the text on screen. It also gives the small "RIP" versions films and voices. |
@@ -270,7 +278,8 @@ to his work and collected links to everyone else working on Holiday Island in on
 
 * [holidaydecomp](https://github.com/maci0/holidaydecomp), a reconstruction of the game's source that builds
   the original programs byte for byte. Its documentation of how the game works inside helped with the bug
-  fixes, the building cheats, the zoom, the achievements and the German extended edition.
+  fixes, the building cheats, the zoom, the island advisor, the achievements and the German extended
+  edition.
 * [Holiday Free Data](https://github.com/maci0/holiday-free-data), the free pictures, films, voices, sounds and
   music behind the "Free art and sound" mod. It includes recordings by Bert76 (ducks) and avphillips (gull)
   from Wikimedia Commons, and instruments from the Versilian Studios Chamber Orchestra Community Edition.

@@ -11,7 +11,8 @@ api.onFile((drive, path) => {
 const word = (b, i) => b[i] | (b[i + 1] << 8);
 const h2 = (v) => (v & 0xff).toString(16).padStart(2, '0');
 const h4 = (v) => h2(v) + h2(v >> 8);
-let soap = 0;   // address of the far pointer to the sabotage list
+let soap = 0;     // address of the far pointer to the sabotage list
+let players = 0;  // address of the far pointer to the companies' values, with their advertising levels at the start
 
 api.onLoad((ctx) => {
   const fix = (name, pattern, fn) => {
@@ -25,11 +26,21 @@ api.onLoad((ctx) => {
   // it only meant something for the pointer. It now counts as another click with the tool.
   fix('fast clicks', '80 7e 0e 48 75 1a a1 ?? ?? 3d 16 00 75 0f c6 06', (at) => ctx.patch(at.seg, at.off + 12, '75 0f', '75 c7'));
 
+  // The island stands still while the news is open. If the news window went away without telling the
+  // game, it stood still for good. Now it only waits while the window can really be seen.
+  // stub: compare paused, 0 / je end / les di, [news window] / compare [di+29h (visible)], 0 / end: retf
+  const news = ctx.find('c4 3e ?? ?? 26 80 7d 29 01 75 05 9a ?? ?? ?? ?? 80 3e 54 00 00');
+  const monitor = news.length === 1 ? h4(word(ctx.read(news[0].seg, news[0].off, 4), 2)) : '';
+  if (monitor) fix('news', '80 3e 67 00 00 74 03 e9 ?? ?? c4 7e 06 26 ff 85 d6 01', (at) => {
+    const stub = ctx.allocCode('803e670000' + '7409' + 'c43e' + monitor + '26807d2900' + 'cb');
+    ctx.patch(at.seg, at.off, null, '9a' + h4(stub.off) + h4(stub.sel));
+  });
+
   // An earthquake takes its toll in the first tick of every hour. With the news open the clock stands
   // still, and if it stood at that tick, buildings fell ten times a second until the news was closed.
-  // stub: compare paused, 0 / jne end / les di, [bp+6] / compare [di+1d6h], 1 / end: retf
+  // stub: compare paused, 0 / je on / is the news window hidden / jne end / on: les di, [bp+6] / compare [di+1d6h], 1 / end: retf
   fix('earthquakes', 'c4 7e 06 26 83 bd d6 01 01 75 05 9a', (at) => {
-    const stub = ctx.allocCode('803e670000' + '7509' + 'c47e06' + '2683bdd60101' + 'cb');
+    const stub = ctx.allocCode('803e670000' + (monitor ? '740b' + 'c43e' + monitor + '26807d2900' : '') + '7509' + 'c47e06' + '2683bdd60101' + 'cb');
     ctx.patch(at.seg, at.off, null, '9a' + h4(stub.off) + h4(stub.sel) + '7509' + '90909090');
   });
 
@@ -52,9 +63,30 @@ api.onLoad((ctx) => {
     ctx.patch(at.seg, at.off + 2, '68 e8 03', '68 14 00'); ctx.patch(at.seg, at.off + 19, 'b9 e7 03', 'b9 13 00');
   });
 
+  // There is room for one bankruptcy auction at a time. When two rivals went broke in the same month, the
+  // second one's took the place of the first, whose buildings were never sold. The second now waits for the next month.
+  // the 14 bytes that note the auction move to a stub, and the jump after it leaves the loop
+  fix('bankruptcies', 'a1 ?? ?? c4 3e ?? ?? 03 f8 26 c6 45 7f 01 a1 ?? ?? 3b 46 fe 75 89', (at, rd) => {
+    const code = [...rd(14)]; players = word(code, 5);
+    const stub = ctx.allocCode(code.map(h2).join('') + 'cb');
+    ctx.patch(at.seg, at.off, null, '9a' + h4(stub.off) + h4(stub.sel) + 'eb0f' + '90909090909090');
+  });
+
   // Soft soap on a runway: see onTick
   fix('soft soap', 'c4 3e ?? ?? 03 f8 26 80 7d f8 05 75 06', (at, rd) => { soap = word(rd(4), 2); });
   api.log('fixed: ' + done.join(', '));
+});
+
+// Green Island starts from a saved game in which the highest advertising level, a renovation every year and
+// automatic compensation were left switched on, and they ate the starting money. The makers switched them
+// off in the German re-release; so do we, when the game reads the scenario's events.
+const COMPENSATION = 0x72, RENOVATION = 0x1334;
+api.onFile((drive, path) => {
+  if (players && /ereign6\.dat$/i.test(path)) {
+    const m = api.mem, ds = m.ds(), off = m.r16(ds, players), sel = m.r16(ds, players + 2);
+    if (sel) { m.w8(ds, COMPENSATION, 0); m.w8(ds, RENOVATION, 0); m.w8(sel, off, 0); }
+  }
+  return null;
 });
 
 // Sabotage with soft soap never really ended: every plane landing there crashed until another

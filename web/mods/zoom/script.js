@@ -377,6 +377,14 @@ function scrollBy(vk, n) {
   const k = scale(v.r); cam = { x: cam.x + a[0] * 64 * n / k, y: cam.y + a[1] * 32 * n / k }; clampCam(v.r); stamp++; api.redraw(); return true;
 }
 api.shared.scrollIsland = scrollBy;
+// for mods that draw on the island: its size on screen and, zoomed out, the world position in the middle
+api.shared.islandCamera = (r) => (z >= 1 || !A ? { k: z >= 1 ? z : 1 } : area && cam ? { k: scale(r), x: cam.x, y: cam.y } : null);
+// bring a square of the map into the middle
+api.shared.showSquare = (x, y) => {
+  const v = view(); if (!v || !A || !safe()) return; const f = facing(), d = DIR[f], b = bounds(f);
+  const wx = 32 * (d.cx * x + d.cy * y) + b.ox + 32, wy = 16 * (d.rx * x + d.ry * y) + b.oy - M().u8[grids([A.maps[0]])[0] + x * 251 + y] * 9;
+  bring(wx, wy, v); if (z < 1) { cam = { x: wx, y: wy }; clampCam(v.r); } stamp++; api.redraw();
+};
 api.onInput((e) => {
   if (e.type !== 'keydown' || !out()) return false;
   const u = api.win16.user; let f = u.get(u.focus); while (f && f.parent) f = f.parent;
