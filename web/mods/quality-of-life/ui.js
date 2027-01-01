@@ -7,8 +7,8 @@ const scroll = (vk, n = 1) => { if (n > 0) api.command(1, vk | (n << 8)); };
 
 // --- mouse wheel ---
 const steps = +api.settings.wheel || 0;
-api.onWheel((dy, dx, shift) => {
-  if (!steps) return false;
+api.onWheel((dy, dx, shift, ctrl) => {
+  if (!steps || ctrl) return false;             // Ctrl + wheel belongs to the Zoom mod
   const horizontal = shift || Math.abs(dx) > Math.abs(dy);
   const d = horizontal ? (dx || dy) : dy;
   const vk = horizontal ? (d > 0 ? VK_RIGHT : VK_LEFT) : (d > 0 ? VK_DOWN : VK_UP);

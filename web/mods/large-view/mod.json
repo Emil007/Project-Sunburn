@@ -61,6 +61,14 @@
      "value": "1920x1080",
      "label": "1920 × 1064 (the biggest the game can draw)",
      "label_de": "1920 × 1064 (das Größte, was das Spiel zeichnen kann)"
+    },
+    {
+     "value": "2560x1440",
+     "label": "2560 × 1440"
+    },
+    {
+     "value": "3840x2100",
+     "label": "3840 × 2100"
     }
    ]
   },

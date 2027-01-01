@@ -41,6 +41,8 @@ export class ModRuntime {
   startHooks: (() => void)[] = [];
   drawHooks: ((px: Uint32Array, w: number, h: number) => void)[] = [];
   inputFilters: ((e: any) => boolean)[] = [];
+  /** values the active mods share with each other (api.shared) */
+  shared: Record<string, any> = {};
   speedBase = 1; speedOnly = 100; speedHolds = new Map<string, number>();
   applySpeed() {
     if (!this.w) return;
@@ -81,7 +83,7 @@ export class ModRuntime {
   private makeApi(m: ActiveMod) {
     const rt = this; const id = m.manifest.id;
     return {
-      id, lang: this.lang, settings: { ...m.settings },
+      id, lang: this.lang, shared: this.shared, settings: { ...m.settings },
       log: (...a: any[]) => rt.log(`[${id}] ` + a.join(' ')),
       file: (path: string) => m.files.find(x => x.path.toLowerCase() === path.toLowerCase())?.data ?? null,
       text: (path: string) => { const d = m.files.find(x => x.path.toLowerCase() === path.toLowerCase())?.data; return d ? new TextDecoder('latin1').decode(d) : null; },

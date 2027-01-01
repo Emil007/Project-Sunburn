@@ -2,15 +2,45 @@
  "id": "zoom",
  "name": "Zoom",
  "name_de": "Zoom",
- "version": "1.0",
+ "version": "2.0",
  "author": "Project Sunburn",
  "category": "Graphics",
- "description": "Zoom into the island to see the art up close: + and − (also on the number pad) step through 1×, 1.5×, 2× and 3×, 0 goes back to 1×. Only the island view is enlarged; the windows, the toolbar and the cursor stay as they are, and clicks land where you point. To see more of the island at once, use \"Large island view\" with a bigger size.",
- "description_de": "In die Insel hineinzoomen, um die Grafik aus der Nähe zu sehen: + und − (auch auf dem Ziffernblock) schalten durch 1×, 1,5×, 2× und 3×, 0 stellt wieder 1× ein. Nur die Inselansicht wird vergrößert; Fenster, Werkzeugleiste und Mauszeiger bleiben, wie sie sind, und Klicks landen dort, wo du hinzeigst. Um mehr von der Insel auf einmal zu sehen, nimm „Große Inselansicht“ mit einer größeren Größe.",
+ "description": "Zoom out until you see the whole island, or in to see the art up close: + and −, or Ctrl + mouse wheel, towards the mouse pointer. Tab shows the whole island and goes back, * on the number pad returns to 1×. You can scroll, click and build at every size; clicks land where you point. The first look at the whole island takes a few seconds to fill in.",
+ "description_de": "Herauszoomen, bis du die ganze Insel siehst, oder hinein, um die Grafik aus der Nähe zu sehen: + und − oder Strg + Mausrad, immer auf den Mauszeiger zu. Tab zeigt die ganze Insel und geht zurück, * auf dem Ziffernblock stellt wieder 1× ein. Scrollen, klicken und bauen geht in jeder Größe; Klicks landen dort, wo du hinzeigst. Beim ersten Mal füllt sich die ganze Insel in ein paar Sekunden.",
  "script": "script.js",
  "ui": "ui.js",
  "settings": [
-  { "key": "start", "type": "select", "label": "Zoom at the start", "label_de": "Zoom beim Start", "default": "1",
-    "options": [ { "value": "1", "label": "1×" }, { "value": "1.5", "label": "1.5×", "label_de": "1,5×" }, { "value": "2", "label": "2×" }, { "value": "3", "label": "3×" } ] }
- ]
+  {
+   "key": "start",
+   "type": "select",
+   "label": "Zoom at the start",
+   "label_de": "Zoom beim Start",
+   "default": "1",
+   "options": [
+    {
+     "value": "island",
+     "label": "The whole island",
+     "label_de": "Die ganze Insel"
+    },
+    {
+     "value": "1",
+     "label": "1×"
+    },
+    {
+     "value": "1.5",
+     "label": "1.5×",
+     "label_de": "1,5×"
+    },
+    {
+     "value": "2",
+     "label": "2×"
+    },
+    {
+     "value": "3",
+     "label": "3×"
+    }
+   ]
+  }
+ ],
+ "recommended": true
 }

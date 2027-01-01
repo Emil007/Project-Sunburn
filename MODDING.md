@@ -162,6 +162,7 @@ api.disk     // { list(dir), read(path), remove(path) } the game's C: drive (sav
 api.setSpeed(f, ms)  // the player's speed factor 0.25 … 100 for the timers with interval ms (0: all timers under 500 ms)
 api.holdSpeed(f, ms) // hold the speed for a while (0 = stopped); holdSpeed(null) lets go and the player's speed is back
 api.onDraw((px, w, h) => { … })  // draw on top of each presented frame (Uint32Array RGBA, w×h)
+api.shared                       // an object all active mods share, to offer each other functions (e.g. shared.scrollIsland)
 api.onInput((e) => consumed)     // see input before the game: { type, x, y, button, vk }; return true to swallow it
 api.redraw()     // present a new frame now (e.g. after your onDraw output changed)
 api.getSpeed()   // the player's speed factor (set with api.setSpeed); api.speedNow is what runs now, api.speedHeld whether a mod holds it
@@ -219,7 +220,7 @@ often moves controls in code after loading the form, so check what you see in th
 
 ```js
 api.settings, api.lang, api.log(...)
-api.onWheel((dy, dx, shift) => handled)   // mouse wheel over the game; return true to consume
+api.onWheel((dy, dx, shift, ctrl) => handled)   // mouse wheel over the game; return true to consume
 api.onMouse((type, x, y, button) => handled)  // 'down' | 'move' | 'up' in game coordinates; return true to keep it from the game
 api.tapKey(vk), api.key(vk, down)         // keyboard input to the game (Windows virtual-key codes)
 api.click(x, y, button)                   // mouse click at game coordinates

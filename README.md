@@ -15,6 +15,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 | <img src="docs/screenshots/vanilla-menu.png" alt="The original new-game menu" width="100%"> | <img src="docs/screenshots/menu-desktop.png" alt="The new-game menu on a bigger desktop" width="100%"> |
 | The new-game menu at 640×480 | The same menu on your full screen |
 
+<p align="center"><img src="docs/screenshots/zoom.png" alt="The whole island on one screen, and the same resort at normal size" width="100%"><br><em>Zoom: the whole island on one screen, and the blue hotels on it at normal size</em></p>
+
 <p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library and the mods" width="60%"><br><em>The launcher: your discs, mods and settings</em></p>
 
 > **Disclaimer: 100% AI.** This port (the Win16 runtime, the launcher, the mods, the tools and this
@@ -177,13 +179,13 @@ next start.
 
 | Mod | What it does |
 |---|---|
-| Large island view *(recommended)* | See much more of the island: the map window gets bigger than 640×480 (automatically fitted to your screen, or a fixed size up to 1920×1064), and the screen around it leaves room for the finance, map and other windows, so they open next to the island instead of covering it. Every window can be moved by its title bar. Saves stay compatible with the original. |
+| Large island view *(recommended)* | See much more of the island: the map window gets bigger than 640×480 (automatically fitted to your screen, or a fixed size; up to about 4060×2100, enough to fill a 4K screen), and the screen around it leaves room for the finance, map and other windows, so they open next to the island instead of covering it. Every window can be moved by its title bar. Saves stay compatible with the original. |
 | Modern menus *(recommended)* | Drop shadows, fade‑in, optional dimming behind game windows. |
 | Gamepad controls *(recommended)* | Gamepad / Steam Deck controls, see above. |
 | Quality of life *(recommended)* | Scroll the island with the mouse wheel or by dragging with the right mouse button, optional edge scrolling. Scrolling always moves the island, also with the finance window in front or in building mode (the arrow keys too). On the overview map, drag with the right mouse button, and a right click glides there instead of jumping. |
 | Autosave *(recommended)* | Saves on the 1st of every in‑game month as `AUTOyymm` and keeps the newest 5 (adjustable). Load them like any other save. |
 | Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
-| Zoom | Zoom into the island to see the art up close: **+** / **−** step through 1×, 1.5×, 2× and 3×, **0** goes back. Only the island picture is enlarged; windows and the cursor stay as they are and clicks land where you point. To see *more* of the island, use a bigger Large island view instead (the game can draw at most about 2032 × 1064 pixels of island at once). |
+| Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
 | Rivals overview *(recommended)* | **F8**: every player with colour and money, and a chart of how the money developed during this session. Like the F9 cheat menu it is a window in the game's style that you can move by its title bar. |
 | Skip intros | Skip the intro film and/or the flight to the island after Start. |
 | Custom SoundFont | Play the music with your own .sf2/.sf3. |

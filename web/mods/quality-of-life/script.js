@@ -38,6 +38,7 @@ api.onCommand((cmd, arg) => {
   if (cmd !== 1) return;
   const m = mapWnd(); if (!m) return;
   const vk = arg & 0xff, n = Math.min(64, (arg >> 8) || 1);
+  if (api.shared.scrollIsland && api.shared.scrollIsland(vk, n)) return;   // zoomed out: the Zoom mod moves its picture
   for (let i = 0; i < n; i++) { key(m.h, vk, true); key(m.h, vk, false); }
 });
 
@@ -55,6 +56,7 @@ api.onInput((e) => {
   const vk = e.vk & 0xff; if (vk < 0x25 || vk > 0x28) return false;
   const u = U(); const m = mapWnd(); if (!m) return false;
   const f = u.get(u.focus);
+  if (!usesArrows(f) && e.type === 'keydown' && api.shared.scrollIsland && api.shared.scrollIsland(vk, 1)) return true;
   if (f === m || usesArrows(f)) return false;
   if (e.type === 'keydown') u.keyState[vk] = (u.keyState[vk] & 1 ? 0 : 1) | 0x80; else u.keyState[vk] &= 1;
   key(m.h, vk, e.type === 'keydown');

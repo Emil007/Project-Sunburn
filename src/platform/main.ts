@@ -713,7 +713,7 @@ async function startGame() {
   const onMove = (e: PointerEvent) => { if (e.pointerType === 'touch') return onTouch(e, 'move'); [mx, my] = renderer.toGame(e.clientX, e.clientY); inside = true; lastMove = performance.now(); if (mouseHook('move', mx, my, 0)) return; pushEv(EVT.mousemove, mx, my); };
   const onLeave = () => { inside = false; };
   // UI-thread mod scripts (ui.js)
-  const timers: number[] = []; const wheelHooks: ((dy: number, dx: number, shift: boolean) => boolean)[] = [];
+  const timers: number[] = []; const wheelHooks: ((dy: number, dx: number, shift: boolean, ctrl: boolean) => boolean)[] = [];
   const mouseHooks: ((type: 'down' | 'move' | 'up', x: number, y: number, button: number) => boolean | void)[] = [];
   const keyHooks: ((e: KeyboardEvent) => boolean | void)[] = [];
   const mouseHook = (type: 'down' | 'move' | 'up', x: number, y: number, b: number) => { let handled = false; for (const h of mouseHooks) { try { if (h(type, x, y, b)) handled = true; } catch (err) { console.error(err); } } return handled; };
@@ -724,7 +724,7 @@ async function startGame() {
     const api = {
       id: m.manifest.id, lang, settings: m.settings,
       log: (...a: any[]) => console.log(`[${m.manifest.id}]`, ...a),
-      onWheel: (fn: (dy: number, dx: number, shift: boolean) => boolean) => { wheelHooks.push(fn); },
+      onWheel: (fn: (dy: number, dx: number, shift: boolean, ctrl: boolean) => boolean) => { wheelHooks.push(fn); },
       onMouse: (fn: (type: 'down' | 'move' | 'up', x: number, y: number, button: number) => boolean | void) => { mouseHooks.push(fn); },
       tapKey: (vk: number) => { pushEv(EVT.keydown, 0, 0, 0, vk, 0); pushEv(EVT.keyup, 0, 0, 0, vk, 0); },
       key: (vk: number, down: boolean) => pushEv(down ? EVT.keydown : EVT.keyup, 0, 0, 0, vk, 0),
@@ -751,7 +751,7 @@ async function startGame() {
     };
     try { new Function('api', src)(api); uiMods.push(handle); } catch (e) { console.error(`ui script of mod "${m.manifest.id}" failed:`, e); }
   }
-  const onWheel = (e: WheelEvent) => { e.preventDefault(); for (const h of wheelHooks) { try { if (h(Math.sign(e.deltaY), Math.sign(e.deltaX), e.shiftKey)) return; } catch (err) { console.error(err); } } };
+  const onWheel = (e: WheelEvent) => { e.preventDefault(); for (const h of wheelHooks) { try { if (h(Math.sign(e.deltaY), Math.sign(e.deltaX), e.shiftKey, e.ctrlKey)) return; } catch (err) { console.error(err); } } };
   const onDown = (e: PointerEvent) => { if (e.pointerType === 'touch') return onTouch(e, 'down'); e.preventDefault(); canvas.focus(); canvas.setPointerCapture?.(e.pointerId); [mx, my] = renderer.toGame(e.clientX, e.clientY); hiLog('input', `pointerdown b${e.button} client ${e.clientX.toFixed(0)},${e.clientY.toFixed(0)} -> game ${mx},${my} (view ${JSON.stringify(renderer.vp)}, game ${renderer.w}x${renderer.h})`); if (mouseHook('down', mx, my, e.button)) { hiLog('input', 'taken by a mod'); return; } pushEv(EVT.mousedown, mx, my, e.button); };
   const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') return onTouch(e, 'up'); [mx, my] = renderer.toGame(e.clientX, e.clientY); if (mouseHook('up', mx, my, e.button)) { hiLog('input', `pointerup b${e.button} taken by a mod`); return; } pushEv(EVT.mouseup, mx, my, e.button); };
   // ---- touch: tap = click, drag = drag with the left button, long press = right click,

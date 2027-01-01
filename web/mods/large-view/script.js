@@ -31,8 +31,8 @@ let [DW, DH] = sizeSetting !== 'auto' ? parseSize(sizeSetting)
   : [autoW, Math.min(SH - 40, autoW * 0.8)];
 if (desk === 'off') [SW, SH] = [DW, DH];
 SW = clamp(SW, 640, 3840); SH = clamp(SH, 480, 2160);
-// the game's draw tables hold at most 63 tile columns and 63 half-rows: 2032 x 1064 pixels of window
-DW = clamp(Math.floor(Math.min(DW, 2032) / 16) * 16, 640, SW); DH = clamp(Math.floor(Math.min(DH, 1064) / 8) * 8, 480, SH);
+// the game counts tile columns and half-rows in signed bytes: at most 127 of each, 4064 x 2107 pixels
+DW = clamp(Math.floor(Math.min(DW, 4064) / 16) * 16, 640, SW); DH = clamp(Math.floor(Math.min(DH, 2107) / 8) * 8, 480, SH);
 api.setScreenSize(SW, SH);
 const MX = 0, MY = 0; // the game centres its main window itself
 const VW = DW - 16, VH = DH - 75;           // map view (orig. 624 x 405)
@@ -120,12 +120,6 @@ api.onLoad((ctx) => {
   for (const h of ctx.find('81 3e ?? ?? 80 02 75 ?? 81 3e ?? ?? e0 01')) todo.push(() => ctx.patch(h.seg, h.off + 12, null, h16(SH)));
   // toolbar repaint: BitBlt(..., 0, 0, 640, 25, ...)
   add('6a 00 6a 00 68 80 02 6a 19 ff 36', 5, h16(DW), 1);
-  // per-parity strides at the renderer (imul [68ce]) and picking (imul [bp-0e]) sites
-  const rowStride = site('6b 06 ?? ?? 36', 2, (h) => h.seg === rseg);
-  if (rowStride.length) add('6b 06 ' + h16(addrOf(rowStride[0], 2)) + ' 28', 4, h8(C * 2), 2);
-  for (const h of rowStride) todo.push(() => ctx.patch(h.seg, h.off + 4, null, h8(R * 2)));
-  add('6b 46 f2 28', 3, h8(C * 2), 2);
-  add('6b 46 f2 36', 3, h8(R * 2), 2);
   // "imul ax,ax,<dir stride>; les di,[table]" at renderer + picking sites -> far call into a stub using our tables
   const builder = site('83 7e fa 13 75', 2);  // the original table loader (left untouched)
   const notBuilder = (h) => !builder.some((b) => b.seg === h.seg && Math.abs(b.off - h.off) < 0x200);
@@ -137,7 +131,7 @@ api.onLoad((ctx) => {
     if (ptrs.length !== 2) { ok = false; continue; }
     [kx, ky].forEach((k, i) => { redirect[k] = ['6b c0 ' + stride + ' c4 3e ' + h16(ptrs[i]), n]; redirectSites[k] = hits.filter((h) => addrOf(h, 5) === ptrs[i]); });
   }
-  if (C * 2 > 127 || R * 2 > 127) { api.log('view too large'); ok = false; }
+  if (C > 127 || R > 128) { api.log('view too large'); ok = false; }
   const tblSeg = ctx.dataSegment();
   const layout = site('00 00 00 00 00 00 80 02 df 01 01 00 00 00 00 00 10 00 10 00', 1, (h) => h.seg === tblSeg);
   const tables = ok ? buildTables(ctx) : null;
@@ -159,9 +153,9 @@ api.onLoad((ctx) => {
   }
   for (const k in redirect) {
     const t = tables[k], n = redirect[k][1];
-    // stub: imul ax,ax,4n ; les di,cs:[ptr] ; retf ; ptr: dd table
+    // stub: dx is the parity (0/1) times the original table's width, make it ours ; imul ax,ax,4n ; les di,cs:[ptr] ; retf
     const ptr = ctx.allocCode(h16(t.off) + h16(t.sel));
-    const stub = ctx.allocCode('69c0' + h16(n * 4) + '2ec43e' + h16(ptr.off) + 'cb');
+    const stub = ctx.allocCode('85d27403ba' + h16(n * 2) + '69c0' + h16(n * 4) + '2ec43e' + h16(ptr.off) + 'cb');
     for (const s of redirectSites[k]) ctx.patch(s.seg, s.off, redirect[k][0], '9a' + h16(stub.off) + h16(stub.sel) + '9090');
   }
   // main window layout table (10-byte entries: flag, left, top, width, height)
@@ -177,6 +171,7 @@ api.onLoad((ctx) => {
   ent(8, 0, DH - 17, 219, 16);               // status bar
   ent(9, 219, DH - 17, DW - 16 - 219, 16);   // horizontal scrollbar
   ent(10, DW - 16, DH - 17, 16, 16);         // corner
+  active = true;
   api.log(`large view ${VW}x${VH}: ${C} columns x ${R} half-rows, desktop ${SW}x${SH}`);
 });
 
@@ -292,3 +287,20 @@ api.onFile((drive, path) => {
   bgBusy = true;
   try { return bgCache[m[1]] ??= scaledPicture(m[1], drive); } finally { bgBusy = false; }
 });
+
+// Scenarios and savegames also store where the main window was and how big: a scenario, or a game saved
+// with another size (or by the original game), would squeeze the view into a part of the window. The
+// window gets its size back; windows the saved game had put over its edge are left where they are.
+let resized = 0;
+function keepSize() {
+  const u = api.win16.user;
+  const t = u.tops.find((w) => w.cls.name === 'THauptschirm' && (w.style & 0x10000000)); if (!t || u.capture) return;
+  // rolled up to its title bar while it is dragged: height 16
+  if ((t.w === DW && t.h_ === DH - 1) || t.h_ < 40 || SW < DW) return;
+  const now = performance.now(); if (now - resized < 300) return; resized = now;
+  const x = Math.max(0, Math.round((SW - DW) / 2)), y = Math.max(0, Math.round((SH - DH) / 2));
+  api.log(`main window was ${t.w}x${t.h_} at ${t.x},${t.y} (from a saved game or scenario): back to ${DW}x${DH - 1}`);
+  u.setPos(t, 0, x, y, DW, DH - 1, 0x14);
+}
+let active = false;
+for (const name of ['USER.GetMessage', 'USER.PeekMessage']) api.wrapApi(name, (args, orig) => { if (active) keepSize(); return orig(args); });
