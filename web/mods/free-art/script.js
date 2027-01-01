@@ -7,7 +7,7 @@ const on = (v) => v === true || v === 'true';
 const pics = S.pictures === 'original' ? null : api.pack('pictures');
 const ISLAND = /^(GFX.*|AUTO|GRANIM2|GROUNDAN|BACKGRAS|BACKSAND)\.BMP$/;
 const wants = (name) => S.pictures === 'all' || (S.pictures === 'island') === ISLAND.test(name);
-const films = on(S.films) ? [api.lang === 'en' && api.pack('films-en'), api.pack('films')].filter(Boolean) : [];
+const films = on(S.films) ? [api.pack('films-en'), api.pack('films')].filter(Boolean) : [];
 const speech = on(S.speech) ? api.pack('speech-' + api.lang) : null, sounds = on(S.sounds) ? api.pack('sounds') : null, music = on(S.music) ? api.pack('music') : null;
 
 // ---- colours ----
@@ -72,7 +72,8 @@ api.onFile((drive, path, original) => {
     }
   }
   if (/^FILM(HI|LO)\\/.test(p)) for (const f of films) if (f.has('FILMHI/' + name)) return f.read('FILMHI/' + name);
-  if (speech && /^SPRA(CHE|DEU)[123]\\/.test(p) && speech.has(p)) return speech.read(p);
+  const voice = api.lang === 'de' ? p.replace('SPRACHE', 'SPRADEU') : p;     // the extended game always asks for SPRACHE
+  if (speech && /^SPRA(CHE|DEU)[123]\\/.test(p) && speech.has(voice)) return speech.read(voice);
   if (sounds && /^SOUND(LO)?\\/.test(p) && sounds.has('SOUND/' + name)) return sounds.read('SOUND/' + name);
   if (music && /^MUSIK\\/.test(p) && music.has(p)) return music.read(p);
 });

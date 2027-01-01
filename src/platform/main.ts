@@ -1,4 +1,5 @@
 // UI thread: launcher, disc library (OPFS), renderer (WebGL2), audio, MIDI, input.
+import { renderAchievements } from './achievements';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
 import { CTRL, CTRL_INTS, EV_BASE, EV_CAP, EV_SIZE, EVT, FRAME_MAX, CURSOR_MAX, WorkerMsg } from './proto';
 import { STRINGS } from './i18n';
@@ -10,7 +11,7 @@ import { loadCatalogue, buildActive, fileText, fileData, setEnabled, setSetting,
 import { renderMods } from './modsui';
 import type { ActiveMod } from '../mods/types';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-type Lang = 'en' | 'de';
+type Lang = 'en' | 'de' | 'dx';   // dx: the German extended edition, made of both discs (see src/assets/extended.ts)
 
 // ---------------- settings ----------------
 const defaults = { bg: 'run', scale: 'pixel', aspect: '4:3', video: 'hi', music: 70, sfx: 85, musicSrc: 'sf2', dlProxy: '', lang: '' as Lang | '', ui: (navigator.language || 'en').startsWith('de') ? 'de' : 'en' };
@@ -30,7 +31,8 @@ function applyI18n() {
 }
 
 // ---------------- disc library (OPFS with in-memory fallback) ----------------
-interface DiscSet { lang: Lang; label: string; files: { name: string; file: File }[]; size: number; }
+const LANG_NAME: Record<Lang, string> = { en: 'English', de: 'Deutsch', dx: 'Deutsch (erweitert)' };
+interface DiscSet { german?: { name: string; file: File }[]; lang: Lang; label: string; files: { name: string; file: File }[]; size: number; }
 const library = new Map<Lang, DiscSet>();
 let opfs: FileSystemDirectoryHandle | null = null;
 async function opfsRoot() {
@@ -50,9 +52,14 @@ async function loadLibrary() {
         if (name === 'label.txt') { label = await (await h.getFile()).text(); continue; }
         const f: File = await h.getFile(); files.push({ name: name.includes('%2F') ? decodeURIComponent(name) : name, file: f }); size += f.size;
       }
-      if (files.length) library.set(lang, { lang, label, files, size });
+      if (size) library.set(lang, { lang, label, files, size });
     }
   } catch (e) { console.warn('library load failed', e); }
+}
+/** with the English and the German disc there is a third version: the English disc's extended game in German */
+function addExtended() {
+  const en = library.get('en'), de = library.get('de'); library.delete('dx');
+  if (en && de && !de.label.startsWith('folder')) library.set('dx', { lang: 'dx', label: '', files: en.files, german: de.files, size: 0 });
 }
 async function storeDisc(set: DiscSet, progress: (p: number) => void) {
   const root = await opfsRoot(); if (!root) { library.set(set.lang, set); return; }
@@ -189,7 +196,8 @@ async function importFiles(fl: File[]) {
       st.textContent = `✓ ${r.lang === 'de' ? 'Deutsch' : 'English'} ${t('added')}`;
       settings.lang = r.lang; saveSettings();
     } catch (e: any) {
-      library.set(r.lang, { lang: r.lang, label: r.label || '', files: s, size: 0 });
+      await removeDisc(r.lang);   // no half-copied disc may stay behind; the picked files work until the page is closed
+      library.set(r.lang, { lang: r.lang, label: r.label || '', files: s, size: s.reduce((a, f) => a + f.file.size, 0) });
       st.className = 'status err'; st.textContent = t('storeFailed') + ' ' + (e?.message || e);
     }
   }
@@ -319,7 +327,7 @@ async function importSaves(lang: Lang, picked: File[]) {
   if (!out.length) { await showModal(t('savesTitle'), t('savesNoneFound'), 0); return; }
   for (const f of out) await persistSave(lang, f.path, f.data);
   hiLog('info', `imported ${out.length} save files into ${lang}: ${out.map((f) => f.path).join(', ')}`);
-  await showModal(t('savesTitle'), t('savesImported').replace('{n}', String(out.length)).replace('{v}', lang === 'de' ? t('verDe') : t('verEn')), 0);
+  await showModal(t('savesTitle'), t('savesImported').replace('{n}', String(out.length)).replace('{v}', lang === 'en' ? t('verEn') : lang === 'de' ? t('verDe') : LANG_NAME.dx), 0);
 }
 
 // ---------------- download from a link ----------------
@@ -365,11 +373,12 @@ function discName(s: { name: string }[]) {
   return s.map(x => x.name).join(' + ');
 }
 function renderLibrary() {
+  addExtended();
   const list = $('discList'); list.innerHTML = '';
-  for (const lang of ['en', 'de'] as Lang[]) {
+  for (const lang of ['en', 'de', 'dx'] as Lang[]) {
     const d = library.get(lang); if (!d) continue;
     const el = document.createElement('div'); el.className = 'disc';
-    el.innerHTML = `<div class="flag">${lang === 'de' ? '🇩🇪' : '🇬🇧'}</div><div class="meta"><b>${lang === 'de' ? 'Holiday Island (Deutsch)' : 'Holiday Island (English)'}</b><span>${discName(d.files).replace(/ \+ /g, ', ')} · ${(d.size / 1048576).toFixed(0)} MB</span>${d.label.startsWith('folder') ? `<span>${t('folderSrc')}${d.label.includes('nofilms') || d.label.includes('nospeech') ? ' ' + t(d.label.includes('nofilms') && d.label.includes('nospeech') ? 'ripNoBoth' : d.label.includes('nofilms') ? 'ripNoFilms' : 'ripNoSpeech') : ''}</span>` : ''}</div>`;
+    el.innerHTML = `<div class="flag">${lang === 'en' ? '🇬🇧' : '🇩🇪'}</div><div class="meta"><b>Holiday Island (${LANG_NAME[lang]})</b><span>${lang === 'dx' ? t('extendedInfo') : `${discName(d.files).replace(/ \+ /g, ', ')} · ${(d.size / 1048576).toFixed(0)} MB`}</span>${d.label.startsWith('folder') ? `<br><span>${t('folderSrc')}${d.label.includes('nofilms') || d.label.includes('nospeech') ? ' ' + t(d.label.includes('nofilms') && d.label.includes('nospeech') ? 'ripNoBoth' : d.label.includes('nofilms') ? 'ripNoFilms' : 'ripNoSpeech') : ''}</span>` : ''}</div>`;
     const ex = document.createElement('button'); ex.className = 'btn ghost small'; ex.textContent = t('savesExport'); ex.title = t('savesHelp');
     ex.onclick = () => void exportSaves(lang);
     const im = document.createElement('label'); im.className = 'btn ghost small'; im.title = t('savesHelp');
@@ -383,18 +392,20 @@ function renderLibrary() {
     el.append(mu, mg, ex, im);
     const rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = t('remove');
     rm.onclick = async () => { if (confirm(t('removeConfirm'))) { await removeDisc(lang); renderLibrary(); } };
-    el.appendChild(rm); list.appendChild(el);
+    if (lang !== 'dx') el.appendChild(rm);
+    list.appendChild(el);
   }
   const seg = $('langSeg'); seg.innerHTML = '';
   if (!settings.lang || !library.has(settings.lang as Lang)) settings.lang = library.has('en') ? 'en' : library.has('de') ? 'de' : '';
-  for (const lang of ['en', 'de'] as Lang[]) {
-    const b = document.createElement('button'); b.textContent = lang === 'de' ? 'Deutsch' : 'English';
+  for (const lang of (library.has('dx') ? ['en', 'de', 'dx'] : ['en', 'de']) as Lang[]) {
+    const b = document.createElement('button'); b.textContent = LANG_NAME[lang];
     b.disabled = !library.has(lang); b.className = settings.lang === lang ? 'on' : '';
     b.onclick = () => { settings.lang = lang; saveSettings(); renderLibrary(); };
     seg.appendChild(b);
   }
   ($('playBtn') as HTMLButtonElement).disabled = !settings.lang;
   renderMods();
+  void renderAchievements(settings.ui === 'de');
   void updateBackdrop();
 }
 
@@ -706,7 +717,7 @@ async function startGame() {
     }
   };
   void cdTimeline; void cdTracks;
-  worker.postMessage({ t: 'start', ctrlSab, frameSab, cursorSab, files: disc.files, saves, videoHi: settings.video !== 'lo', soundHi: true, screenW: 640, screenH: 480, mods, host: hostSize(), debugInput: !!(window as any).__hiDebugInput });
+  worker.postMessage({ t: 'start', ctrlSab, frameSab, cursorSab, files: disc.files, german: disc.german, saves, videoHi: settings.video !== 'lo', soundHi: true, screenW: 640, screenH: 480, mods, host: hostSize(), debugInput: !!(window as any).__hiDebugInput });
 
   // input
   let inside = false;
@@ -722,7 +733,7 @@ async function startGame() {
     const src = m.manifest.ui && fileText(m, m.manifest.ui); if (!src) continue;
     const handle: { id: string; message?: (d: any) => void } = { id: m.manifest.id };
     const api = {
-      id: m.manifest.id, lang, settings: m.settings,
+      id: m.manifest.id, lang: lang === 'dx' ? 'de' : lang, settings: m.settings,
       log: (...a: any[]) => console.log(`[${m.manifest.id}]`, ...a),
       onWheel: (fn: (dy: number, dx: number, shift: boolean, ctrl: boolean) => boolean) => { wheelHooks.push(fn); },
       onMouse: (fn: (type: 'down' | 'move' | 'up', x: number, y: number, button: number) => boolean | void) => { mouseHooks.push(fn); },
@@ -853,7 +864,7 @@ async function startGame() {
       if (dumps < 3) Atomics.store(ctrl, CTRL.DUMPREQ, 1);
       dumps++;
     }
-    if (!hung && now - heartT > 8000) {
+    if (!hung && now - heartT > 20000) {
       hung = true;
       const api = ctrl[CTRL.APINOW], hex = (v: number) => (v & 0xffff).toString(16);
       hiLog('error', `emulator not responding for ${((now - heartT) / 1000).toFixed(0)}s: ${api ? `inside ${apiNames[api - 1] || '#' + api} called from ${hex(ctrl[CTRL.APICS])}:${hex(ctrl[CTRL.APIIP])}` : 'not inside an API'}, game code last at ${hex(ctrl[CTRL.GAMECS])}:${hex(ctrl[CTRL.GAMEIP])}`);

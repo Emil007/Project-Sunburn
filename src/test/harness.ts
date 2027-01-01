@@ -7,6 +7,7 @@ import { openISO, openMDS, openCUE, openFolder, Disc, ByteSource } from '../asse
 import { unzipSync } from 'fflate';
 import { ZipReader } from '../assets/zip';
 import { buildInstall, DiscFS } from '../assets/install';
+import { makeGerman, GermanFS } from '../assets/extended';
 import { ModRuntime } from '../mods/runtime';
 import type { ActiveMod } from '../mods/types';
 import type { Platform, InputEvent } from '../win16/platform';
@@ -89,7 +90,9 @@ if (opt('disc')) {
   const t0 = Date.now();
   const inst = buildInstall(disc);
   console.log(`install built in ${Date.now() - t0}ms lang=${inst.lang} files=${inst.C.files.size} tracks=${disc.tracks.map(t => `${t.num}${t.audio ? 'A' : 'D'}:${t.sectors}`).join(',')}`);
-  C = inst.C; lang = inst.lang; Dfs = new DiscFS(disc);
+  Dfs = new DiscFS(disc);
+  if (opt('german')) { const de = openISO(fileSrc(opt('german'))); makeGerman(inst, de); Dfs = new GermanFS(Dfs, new DiscFS(de)); }   // German extended edition
+  C = inst.C; lang = inst.lang;
   if (opt('lsD')) { for (const k of [...disc.files.keys()].filter((k: string) => k.includes(opt('lsD')))) console.log('D:', k); process.exit(0); }
   if (opt('lsC')) { for (const k of [...inst.C.files.keys()].filter((k) => k.includes(opt('lsC')))) console.log('C:', k); process.exit(0); }
   if (opt('catC')) { const d = inst.C.read(opt('catC')); fs.writeFileSync('/tmp/catC.bin', d!); console.log('wrote /tmp/catC.bin', d!.length); process.exit(0); }

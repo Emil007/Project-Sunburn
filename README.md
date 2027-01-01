@@ -19,7 +19,7 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/free-art.png" alt="The same place with the disc's pictures and with the free ones" width="100%"><br><em>Free art: the same place with the pictures from the disc, and with the free ones</em></p>
 
-<p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library and the mods" width="60%"><br><em>The launcher: your discs, mods and settings</em></p>
+<p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library, the achievements and the mods" width="90%"><br><em>The launcher: your discs, mods, achievements and settings</em></p>
 
 > **Disclaimer: 100% AI.** This port (the Win16 runtime, the launcher, the mods, the tools and this
 > documentation) was written entirely by an AI (Claude, by Anthropic), directed and tested by a human.
@@ -43,6 +43,15 @@ It also reimplements the Windows 3.1 services the game uses, on top of modern te
 
 Both the **English** and the **German** releases are supported. The game language is whatever
 the disc you add is, and you can keep both in the library and switch between them.
+
+**German extended edition.** In October 1997 the game came out again in Germany with twelve scenarios
+instead of six, and that disc is hard to find today. The English disc already holds the extended game,
+so with **both discs** in the library a third version appears, *Deutsch (erweitert)*: the extended game
+with the texts, voices and pictures of the German disc, in DM and with German dates. Only the names,
+goals and endings of the six extra scenarios are on neither disc in German; those are our own words. (The
+program is the English one of 1997, not the one from the German re-release.)
+
+<p align="center"><img src="docs/screenshots/extended.png" alt="The scenario menu of the German extended edition with its twelve scenarios" width="60%"></p>
 
 ## Playing
 
@@ -148,6 +157,8 @@ On by default, switched off with *Settings → Fix mistakes of the original rele
 * An earthquake no longer keeps flattening buildings ten times a second while the news is open.
 * Tents, kiosks and stands notice a road that is built after them. Roads matter: a building without one
   within four squares is rated lower.
+* Rivals bid sensibly at expensive auctions. Above about £8.6 million (21 million DM) of room to bid, the
+  calculation overflowed. The developers fixed this themselves in the German re-release of October 1997.
 * A runway is safe again after soft-soap sabotage is over. Every plane landing there kept crashing.
 
 Most of these were found thanks to the [VacationDestination](https://github.com/Doridian/VacationDestination)
@@ -188,6 +199,7 @@ next start.
 | Autosave *(recommended)* | Saves on the 1st of every in‑game month as `AUTOyymm` and keeps the newest 5 (adjustable). Load them like any other save. |
 | Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
 | Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
+| Achievements *(recommended)* | 31 achievements, from the first finished building to winning every scenario, all nine landmarks and sixty years on one island. They pop up while you play; the list with your progress is on the start page. Cheats from the F9 menu switch them off until the next new island (fast-forward and frozen time are fine). Started from RecompLauncher, they also count in its *Recomp Achievements*. |
 | Rivals overview *(recommended)* | **F8**: every player with colour and money, and a chart of how the money developed during this session. Like the F9 cheat menu it is a window in the game's style that you can move by its title bar. |
 | Free art and sound | A complete second look: new pictures, films, voices, sounds and music from the free (CC0) [Holiday Free Data](https://github.com/maci0/holiday-free-data) project. Choose for each what comes from your disc and what is free; the pictures can also be mixed (free island with the original windows, or the other way round). The parts are downloaded from the mod's card (pictures 8 MB, voices 9 MB, films 130–195 MB). Rules, prices, texts and saves stay as they are, so the free voices may word a news report differently from the text on screen. It also gives the small "RIP" versions films and voices. |
 | Skip intros | Skip the intro film and/or the flight to the island after Start. |

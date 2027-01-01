@@ -123,7 +123,7 @@ async function readSettingFile(id: string, key: string): Promise<Uint8Array | nu
 const packName = (d: ModDownload) => d.url.split('/').pop()!;
 const same = (have: any, want: any) => (Array.isArray(want) ? want : [want]).some((w) => String(w) === String(have));
 /** the parts the mod needs with its present settings for this game version */
-export const neededPacks = (m: ModManifest, lang: string) => (m.downloads || []).filter((d) => (!d.lang || d.lang === lang)
+export const neededPacks = (m: ModManifest, lang: string) => (m.downloads || []).filter((d) => (!d.lang || (Array.isArray(d.lang) ? d.lang : [d.lang]).includes(lang as any))
   && Object.entries(d.when || {}).every(([k, want]) => { const s = m.settings?.find((x) => x.key === k); return !!s && same(settingValue(m.id, s), want); }));
 export async function packFile(id: string, d: ModDownload): Promise<File | null> {
   const dir = await opfsDir(['modpacks', id]); if (!dir) return null;
@@ -141,7 +141,7 @@ export async function downloadPack(id: string, d: ModDownload, progress: (bytes:
   const fh = await dir.getFileHandle(packName(d), { create: true }); const w = await (fh as any).createWritable(); await w.write(blob); await w.close();
 }
 
-const isLangOk = (m: ModManifest, lang: string) => !m.languages || !m.languages.length || m.languages.includes(lang as any);
+const isLangOk = (m: ModManifest, lang: string) => !m.languages || !m.languages.length || m.languages.includes(lang === 'dx' ? 'de' : lang as any);
 export const enabledMods = (lang: string) => [...catalogue.values()]
   .filter((e) => (modState.enabled[e.manifest.id] || (e.builtin && e.manifest.hidden)) && isLangOk(e.manifest, lang))
   .sort((a, b) => (a.manifest.priority ?? 0) - (b.manifest.priority ?? 0));

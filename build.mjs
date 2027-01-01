@@ -23,6 +23,10 @@ for (const id of fs.readdirSync('web/mods').sort()) {
   index.push(manifest);
 }
 fs.writeFileSync(`${out}/mods/index.json`, JSON.stringify(index));
+// the achievements also go into the file RecompLauncher reads (only the fields of its format)
+const rlFile = 'recomplauncher.json', rl = JSON.parse(fs.readFileSync(rlFile, 'utf8'));
+rl.achievements = JSON.parse(fs.readFileSync('web/mods/achievements/list.json', 'utf8')).map(({ id, title, description, points, type, bonus, event, icon }) => ({ id, title, description, points, type, bonus, event, icon }));
+const rlText = JSON.stringify(rl, null, 2) + '\n'; if (fs.readFileSync(rlFile, 'utf8') !== rlText) { fs.writeFileSync(rlFile, rlText); console.log('updated', rlFile); }
 copy('node_modules/spessasynth_lib/dist/spessasynth_processor.min.js', `${out}/spessasynth_processor.min.js`);
 fs.copyFileSync('MODDING.md', `${out}/MODDING.md`);
 console.log('built', out);

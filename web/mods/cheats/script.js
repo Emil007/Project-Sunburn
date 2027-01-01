@@ -213,6 +213,8 @@ function stopFF() {
   repaintAll(); send();
 }
 function repaintAll() { const u = api.win16.user; for (const w of u.tops) if (w.style & 0x10000000) u.invalidate(w.h, null, true); api.redraw(); }
+// the game is over (the closing film and the results): fast-forward ends, or they would stay black
+const ended = () => api.win16.user.tops.some((w) => w.style & 0x10000000 && w.cls && w.cls.name === 'TSchlussform');
 // a news broadcast or an auction is on screen
 function interrupted() {
   for (const w of api.win16.user.tops) {
@@ -230,6 +232,8 @@ function bankrupt(p) {
 
 api.onCommand((cmd, arg) => {
   if (!inGame()) { send(); return; }
+  // for the achievements: money, unlocking, building help and ruined rivals count as cheating, time doesn't
+  if ([CMD.MONEY, CMD.NEXT_BUILDING, CMD.ALL_BUILDINGS, CMD.NEXT_AUCTION, CMD.ALL_ATTRACTIONS, CMD.BANKRUPT, CMD.FINISH_SITES].includes(cmd) || (arg && (cmd === CMD.FREEZE_MONEY || cmd === CMD.INSTANT_BUILD))) api.shared.cheated = true;
   switch (cmd) {
     case CMD.MONEY: addMoney(arg); break;
     case CMD.FREEZE_MONEY: st.freezeMoney = !!arg; st.frozenMoney = moneyOf(1); send(); break;
@@ -266,7 +270,7 @@ api.onTick(() => {
   // instant building: as soon as the player has placed something (never while dragging)
   if (st.instant && !queue.length && ownSites().length) later(() => { if (finishSites()) send(); });
   if (st.ff) {
-    if (today() >= st.ff) stopFF();
+    if (today() >= st.ff || ended()) stopFF();
     else if (interrupted() !== st.ffPaused) { st.ffPaused = !st.ffPaused; ffRun(!st.ffPaused); if (st.ffPaused) repaintAll(); send(); }
   }
   if (++n % (st.ff ? 3 : 20) === 0) send();

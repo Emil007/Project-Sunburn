@@ -408,5 +408,269 @@
         }
       ]
     }
+  ],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Half a Billion",
+      "description": "Win the scenario Money Maker",
+      "points": 25,
+      "type": "win",
+      "event": "win_money",
+      "icon": "coins"
+    },
+    {
+      "id": 2,
+      "title": "Full House",
+      "description": "Win the scenario Tourist Trap",
+      "points": 25,
+      "type": "win",
+      "event": "win_tourists",
+      "icon": "together"
+    },
+    {
+      "id": 3,
+      "title": "Last One Standing",
+      "description": "Win the scenario Monopolus",
+      "points": 25,
+      "type": "win",
+      "event": "win_monopolus",
+      "icon": "crown"
+    },
+    {
+      "id": 4,
+      "title": "Champagne for Breakfast",
+      "description": "Win the scenario Golden Island",
+      "points": 25,
+      "type": "win",
+      "event": "win_golden",
+      "icon": "gem"
+    },
+    {
+      "id": 5,
+      "title": "The Perfect Wave",
+      "description": "Win the scenario Surfers Paradise",
+      "points": 25,
+      "type": "win",
+      "event": "win_surfers",
+      "icon": "sun"
+    },
+    {
+      "id": 6,
+      "title": "Green Thumb",
+      "description": "Win the scenario Green Island",
+      "points": 25,
+      "type": "win",
+      "event": "win_green",
+      "icon": "leaf"
+    },
+    {
+      "id": 7,
+      "title": "Sixty Summers Later",
+      "description": "Keep an island of a standard game going for 60 years",
+      "points": 50,
+      "type": "win",
+      "event": "win_sixty_years",
+      "icon": "hourglass"
+    },
+    {
+      "id": 8,
+      "title": "Dry Feet",
+      "description": "Win the scenario North Indies (extended game)",
+      "points": 25,
+      "bonus": true,
+      "event": "win_north_indies",
+      "icon": "map:blue"
+    },
+    {
+      "id": 9,
+      "title": "Under Canvas",
+      "description": "Win the scenario Campers Dream (extended game)",
+      "points": 25,
+      "bonus": true,
+      "event": "win_campers",
+      "icon": "moon"
+    },
+    {
+      "id": 10,
+      "title": "Breakfast Included",
+      "description": "Win the scenario B & B Only (extended game)",
+      "points": 25,
+      "bonus": true,
+      "event": "win_bnb",
+      "icon": "heart"
+    },
+    {
+      "id": 11,
+      "title": "Talk of the World",
+      "description": "Win the scenario PR Wonder (extended game)",
+      "points": 25,
+      "bonus": true,
+      "event": "win_pr",
+      "icon": "magic"
+    },
+    {
+      "id": 12,
+      "title": "No Time for a Tan",
+      "description": "Win the scenario Hurry Up (extended game)",
+      "points": 25,
+      "bonus": true,
+      "event": "win_hurry",
+      "icon": "fast"
+    },
+    {
+      "id": 13,
+      "title": "Island Legend",
+      "description": "Win the scenario Challenge (extended game)",
+      "points": 50,
+      "bonus": true,
+      "event": "win_challenge",
+      "icon": "trophy"
+    },
+    {
+      "id": 20,
+      "title": "Open for Business",
+      "description": "Finish your first building",
+      "points": 5,
+      "event": "first_building",
+      "icon": "build"
+    },
+    {
+      "id": 21,
+      "title": "Tent City",
+      "description": "Own 50 camping sites at the same time",
+      "points": 10,
+      "event": "tent_city",
+      "icon": "flag:green"
+    },
+    {
+      "id": 22,
+      "title": "A Good Address",
+      "description": "Own a mansion or a Villa Holiday",
+      "points": 5,
+      "event": "good_address",
+      "icon": "key"
+    },
+    {
+      "id": 23,
+      "title": "Five Stars",
+      "description": "Own one of the three biggest hotels",
+      "points": 10,
+      "event": "grand_hotel",
+      "icon": "star"
+    },
+    {
+      "id": 24,
+      "title": "Club Culture",
+      "description": "Own the Marine Club and the Jungle Club",
+      "points": 10,
+      "event": "club_culture",
+      "icon": "sun:orange"
+    },
+    {
+      "id": 25,
+      "title": "Night Shift",
+      "description": "Own a casino, a disco and a theatre",
+      "points": 10,
+      "event": "night_shift",
+      "icon": "dice"
+    },
+    {
+      "id": 26,
+      "title": "Family Day",
+      "description": "Own a zoo and a water park",
+      "points": 10,
+      "event": "family_day",
+      "icon": "fish"
+    },
+    {
+      "id": 27,
+      "title": "Sports Day",
+      "description": "Own a football pitch, a tennis court, a volleyball court, a pool and crazy golf",
+      "points": 10,
+      "event": "sports_day",
+      "icon": "medal"
+    },
+    {
+      "id": 28,
+      "title": "Jet Set",
+      "description": "Own one of the two biggest airports",
+      "points": 10,
+      "event": "jet_set",
+      "icon": "rocket"
+    },
+    {
+      "id": 29,
+      "title": "All Aboard",
+      "description": "Own the biggest harbour",
+      "points": 10,
+      "event": "all_aboard",
+      "icon": "anchor"
+    },
+    {
+      "id": 30,
+      "title": "Somebody Has to Do It",
+      "description": "Own a power plant and a sewage plant",
+      "points": 5,
+      "event": "somebody_has_to",
+      "icon": "bolt"
+    },
+    {
+      "id": 31,
+      "title": "Souvenir Hunter",
+      "description": "Put up one of the nine landmarks",
+      "points": 10,
+      "event": "souvenir",
+      "icon": "compass"
+    },
+    {
+      "id": 32,
+      "title": "World Tour",
+      "description": "Own three different landmarks",
+      "points": 25,
+      "event": "world_tour",
+      "icon": "map"
+    },
+    {
+      "id": 33,
+      "title": "Around the World",
+      "description": "Own all nine landmarks",
+      "points": 50,
+      "bonus": true,
+      "event": "around_the_world",
+      "icon": "map:gold"
+    },
+    {
+      "id": 34,
+      "title": "Market Forces",
+      "description": "See a rival go bankrupt",
+      "points": 10,
+      "event": "market_forces",
+      "icon": "skull"
+    },
+    {
+      "id": 35,
+      "title": "Comfortable",
+      "description": "Have £20 million (50 million DM) in the bank",
+      "points": 10,
+      "event": "comfortable",
+      "icon": "coins:green"
+    },
+    {
+      "id": 36,
+      "title": "Lost Count",
+      "description": "Have £100 million (250 million DM) in the bank",
+      "points": 25,
+      "event": "beyond_counting",
+      "icon": "gem:gold"
+    },
+    {
+      "id": 37,
+      "title": "Millennium Bug Free",
+      "description": "Take an island into the year 2000",
+      "points": 5,
+      "event": "millennium",
+      "icon": "sparkles"
+    }
   ]
 }

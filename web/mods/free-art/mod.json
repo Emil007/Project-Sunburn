@@ -118,7 +118,10 @@
    "id": "speech-de",
    "label": "German voices",
    "label_de": "Deutsche Stimmen",
-   "lang": "de",
+   "lang": [
+    "de",
+    "dx"
+   ],
    "url": "https://emil007.github.io/Project-Sunburn/freeart/speech-de-1.zip",
    "size": 9432367,
    "when": {
@@ -137,9 +140,12 @@
   },
   {
    "id": "films-en",
-   "label": "Films, English extras",
-   "label_de": "Filme, englische Extras",
-   "lang": "en",
+   "label": "Films, extras of the extended game",
+   "label_de": "Filme, Extras der erweiterten Version",
+   "lang": [
+    "en",
+    "dx"
+   ],
    "url": "https://emil007.github.io/Project-Sunburn/freeart/films-en-1.zip",
    "size": 64031507,
    "when": {

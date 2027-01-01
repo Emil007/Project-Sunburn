@@ -119,7 +119,7 @@ function discFiles(main) {
 // cloud saves) see real files
 const savesRoot = () => path.join(app.getPath('documents'), 'Project Sunburn', 'Saves');
 function safeSavePath(lang, p) {
-  if (lang !== 'en' && lang !== 'de') return null;
+  if (!['en', 'de', 'dx'].includes(lang)) return null;
   const parts = String(p || '').replace(/\\/g, '/').split('/').filter((x) => x && x !== '.' && x !== '..');
   if (!parts.length) return null;
   return path.join(savesRoot(), lang, ...parts);
@@ -127,7 +127,7 @@ function safeSavePath(lang, p) {
 async function savesRoute(req, u) {
   const lang = u.searchParams.get('lang');
   if (req.method === 'GET' && !u.searchParams.get('path')) {
-    const base = path.join(savesRoot(), lang === 'de' ? 'de' : 'en'); const out = [];
+    const base = path.join(savesRoot(), ['de', 'dx'].includes(lang) ? lang : 'en'); const out = [];
     const walk = (d, rel) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; } for (const e of es) { const r = rel ? rel + '\\' + e.name : e.name; if (e.isDirectory()) walk(path.join(d, e.name), r); else { const st = fs.statSync(path.join(d, e.name)); if (st.size < 8 << 20) out.push({ path: r, size: st.size, mtime: st.mtimeMs }); } } };
     walk(base, '');
     return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', ...ISO } });
@@ -140,6 +140,8 @@ async function savesRoute(req, u) {
   return fail('bad method');
 }
 
+const achievements = require('./achievements.cjs').connect(app.getVersion(), (s) => console.log(s));
+app.on('will-quit', () => achievements.close());
 app.whenReady().then(() => {
   protocol.handle('app', async (req) => {
     const u = new URL(req.url);
@@ -155,6 +157,7 @@ app.whenReady().then(() => {
       return new Response(Readable.toWeb(fs.createReadStream(f)), { headers: { 'content-type': 'application/octet-stream', 'content-length': String(fs.statSync(f).size), ...ISO } });
     }
     if (u.pathname === '/__saves') return savesRoute(req, u);
+    if (u.pathname === '/__achievements') return new Response(JSON.stringify(req.method === 'POST' ? achievements.handle(await req.json()) : {}), { headers: { 'content-type': 'application/json', ...ISO } });
     if (u.pathname === '/__fetch') return proxyFetch(u);
     if (u.pathname === '/__browse') return browseDownload(u);
     let p = path.normalize(path.join(root, decodeURIComponent(u.pathname)));

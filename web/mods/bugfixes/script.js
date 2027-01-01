@@ -45,6 +45,13 @@ api.onLoad((ctx) => {
     ctx.patch(at.seg, at.off, null, '9a' + h4(stub.off) + h4(stub.sel) + '7570' + '90909090909090');
   });
 
+  // What a rival bids at most in an auction: the price plus a random share of what he could add,
+  // share (0-999) * amount / 999. With an amount above about 2.1 million (8.6 million pounds, 21 million DM)
+  // that is more than 32 bits hold, and the limit became nonsense. Shares of 19 instead of 999 fit.
+  fix('auction bids', '52 50 68 e8 03 9a ?? ?? ?? ?? 31 d2 59 5b 9a ?? ?? ?? ?? b9 e7 03 31 db 9a', (at) => {
+    ctx.patch(at.seg, at.off + 2, '68 e8 03', '68 14 00'); ctx.patch(at.seg, at.off + 19, 'b9 e7 03', 'b9 13 00');
+  });
+
   // Soft soap on a runway: see onTick
   fix('soft soap', 'c4 3e ?? ?? 03 f8 26 80 7d f8 05 75 06', (at, rd) => { soap = word(rd(4), 2); });
   api.log('fixed: ' + done.join(', '));

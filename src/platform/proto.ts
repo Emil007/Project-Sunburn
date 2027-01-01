@@ -20,6 +20,7 @@ export interface StartConfig {
   t: 'start';
   ctrlSab: SharedArrayBuffer; frameSab: SharedArrayBuffer; cursorSab: SharedArrayBuffer;
   files: { name: string; file: Blob }[];   // disc image files
+  german?: { name: string; file: Blob }[];  // the German disc too: play the German extended edition (src/assets/extended.ts)
   saves: { path: string; data: Uint8Array }[];
   videoHi: boolean; soundHi: boolean; screenW: number; screenH: number;
   mods?: import('../mods/types').ActiveMod[];  // enabled mods, in load order

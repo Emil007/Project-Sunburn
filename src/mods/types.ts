@@ -32,7 +32,7 @@ export interface ModDownload {
   id: string; label: string; label_de?: string;
   url: string;                           // a .zip; its address must allow downloads from web pages (CORS)
   size: number;                          // bytes, shown before the download
-  lang?: 'en' | 'de';                    // only for this game version
+  lang?: string | string[];              // only for these game versions: en, de, dx (the German extended edition)
   when?: Record<string, any>;            // needed while the settings have these values (a list = any of them)
 }
 /** one file of a downloaded part at a time */

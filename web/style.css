@@ -157,3 +157,8 @@ footer { text-align: center; margin-top: auto; } footer a { color: var(--muted);
 .jbBar input[type=range] { flex: 1; }
 .jbNow { min-width: 6.5em; font-variant-numeric: tabular-nums; }
 .jbBar label.chk { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.achlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; }
+.ach { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; opacity: .6; }
+.ach.got { opacity: 1; border-color: var(--sun); }
+.ach i { font-style: normal; font-size: 20px; color: var(--muted); } .ach.got i { color: var(--sun); }
+.ach div { flex: 1; min-width: 0; } .ach b { display: block; font-size: 13px; } .ach span { font-size: 12px; color: var(--muted); } .ach small { color: var(--muted); font-size: 11px; }

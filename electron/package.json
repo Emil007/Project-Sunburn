@@ -16,6 +16,7 @@
     },
     "files": [
       "main.cjs",
+      "achievements.cjs",
       "web/**/*",
       "icon.png"
     ],

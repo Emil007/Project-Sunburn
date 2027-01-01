@@ -3,6 +3,7 @@ import { Win16 } from '../win16/win16';
 import type { Platform, InputEvent, CursorImage } from '../win16/platform';
 import { openISO, openMDS, openCUE, openFolder, FolderDisc, Disc, ByteSource } from '../assets/disc';
 import { buildInstall, DiscFS, detectLanguage, folderMissing } from '../assets/install';
+import { makeGerman, GermanFS } from '../assets/extended';
 import { unzipSync } from 'fflate';
 import { ZipReader } from '../assets/zip';
 import { smfDurationMs } from '../media/smf';
@@ -99,6 +100,8 @@ function run(cfg: StartConfig) {
       catch (e: any) { post({ t: 'log', s: `[${m.manifest.id}] ${id}: ${e?.message || e}` }); }
     }
   }
+  // the German extended edition: the English disc's program with the German disc's texts, voices and pictures
+  const german = cfg.german ? openDisc(cfg.german) : null; if (german) makeGerman(inst, german);
   const rt = new ModRuntime(((cfg as any).mods || []) as ActiveMod[], inst.lang, (s) => post({ t: 'log', s }), (cfg as any).host);
   rt.toUI = (data) => post({ t: 'modstatus', data } as any);
   rt.pendingCommands = modCommands; deliverNow = () => rt.deliverCommands();
@@ -211,7 +214,7 @@ function run(cfg: StartConfig) {
   const scr = rt.screen || { w: cfg.screenW, h: cfg.screenH };
   const w = new Win16(platform, { screenW: scr.w, screenH: scr.h });
   w.vfs.mount('C', inst.C);
-  w.vfs.mount('D', rt.wrapFS('D', new DiscFS(disc)));
+  w.vfs.mount('D', rt.wrapFS('D', (german ? new GermanFS(new DiscFS(disc), new DiscFS(german)) : new DiscFS(disc))));
   w.vfs.curDrive = 'C'; w.vfs.curDir.set('C', 'HOLIDAY');
   rt.attach(w);
   w.user.inputTrace = (s) => post({ t: 'log', s: 'input: ' + s, level: 'input' } as any);

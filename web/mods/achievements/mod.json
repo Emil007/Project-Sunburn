@@ -1,0 +1,13 @@
+{
+ "id": "achievements",
+ "name": "Achievements",
+ "name_de": "Erfolge",
+ "version": "1.0",
+ "author": "Project Sunburn",
+ "category": "Interface",
+ "description": "31 achievements, from the first building to winning every scenario. They pop up while you play; the list is on the start page. Started from RecompLauncher, they also count there. Cheats switch them off until you start a new island.",
+ "description_de": "31 Erfolge, vom ersten Gebäude bis zum Sieg in jedem Szenario. Sie erscheinen beim Spielen, die Liste steht auf der Startseite. Aus dem RecompLauncher gestartet, zählen sie auch dort. Cheats schalten sie ab, bis du eine neue Insel beginnst.",
+ "script": "script.js",
+ "ui": "ui.js",
+ "recommended": true
+}

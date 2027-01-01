@@ -1,0 +1,589 @@
+[
+ {
+  "id": 1,
+  "event": "win_money",
+  "title": "Half a Billion",
+  "title_de": "Halbe Milliarde",
+  "description": "Win the scenario Money Maker",
+  "description_de": "Gewinne das Szenario Money-Maker",
+  "points": 25,
+  "icon": "coins",
+  "type": "win",
+  "when": {
+   "film": "ABGELD"
+  }
+ },
+ {
+  "id": 2,
+  "event": "win_tourists",
+  "title": "Full House",
+  "title_de": "Volles Haus",
+  "description": "Win the scenario Tourist Trap",
+  "description_de": "Gewinne das Szenario Touristenfalle",
+  "points": 25,
+  "icon": "together",
+  "type": "win",
+  "when": {
+   "film": "ABLEUTE"
+  }
+ },
+ {
+  "id": 3,
+  "event": "win_monopolus",
+  "title": "Last One Standing",
+  "title_de": "Der Letzte macht das Licht aus",
+  "description": "Win the scenario Monopolus",
+  "description_de": "Gewinne das Szenario Monopolus",
+  "points": 25,
+  "icon": "crown",
+  "type": "win",
+  "when": {
+   "film": "ABKING"
+  }
+ },
+ {
+  "id": 4,
+  "event": "win_golden",
+  "title": "Champagne for Breakfast",
+  "title_de": "Sekt zum Frühstück",
+  "description": "Win the scenario Golden Island",
+  "description_de": "Gewinne das Szenario Golden Island",
+  "points": 25,
+  "icon": "gem",
+  "type": "win",
+  "when": {
+   "film": "ABLUXUS"
+  }
+ },
+ {
+  "id": 5,
+  "event": "win_surfers",
+  "title": "The Perfect Wave",
+  "title_de": "Die perfekte Welle",
+  "description": "Win the scenario Surfers Paradise",
+  "description_de": "Gewinne das Szenario Surfers Paradise",
+  "points": 25,
+  "icon": "sun",
+  "type": "win",
+  "when": {
+   "film": "ABSURFER"
+  }
+ },
+ {
+  "id": 6,
+  "event": "win_green",
+  "title": "Green Thumb",
+  "title_de": "Grüner Daumen",
+  "description": "Win the scenario Green Island",
+  "description_de": "Gewinne das Szenario Green Island",
+  "points": 25,
+  "icon": "leaf",
+  "type": "win",
+  "when": {
+   "film": "ABOEKO"
+  }
+ },
+ {
+  "id": 7,
+  "event": "win_sixty_years",
+  "title": "Sixty Summers Later",
+  "title_de": "Sechzig Sommer später",
+  "description": "Keep an island of a standard game going for 60 years",
+  "description_de": "Führe eine Insel im Standardspiel 60 Jahre lang",
+  "points": 50,
+  "icon": "hourglass",
+  "type": "win",
+  "when": {
+   "film": "ABRENTE"
+  }
+ },
+ {
+  "id": 8,
+  "event": "win_north_indies",
+  "title": "Dry Feet",
+  "title_de": "Trockene Füße",
+  "description": "Win the scenario North Indies (extended game)",
+  "description_de": "Gewinne das Szenario Inselhüpfen (erweiterte Version)",
+  "points": 25,
+  "icon": "map:blue",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABFRIES"
+  }
+ },
+ {
+  "id": 9,
+  "event": "win_campers",
+  "title": "Under Canvas",
+  "title_de": "Unter freiem Himmel",
+  "description": "Win the scenario Campers Dream (extended game)",
+  "description_de": "Gewinne das Szenario Camperträume (erweiterte Version)",
+  "points": 25,
+  "icon": "moon",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABCAMPER"
+  }
+ },
+ {
+  "id": 10,
+  "event": "win_bnb",
+  "title": "Breakfast Included",
+  "title_de": "Frühstück inklusive",
+  "description": "Win the scenario B & B Only (extended game)",
+  "description_de": "Gewinne das Szenario Nur Pensionen (erweiterte Version)",
+  "points": 25,
+  "icon": "heart",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABBBONLY"
+  }
+ },
+ {
+  "id": 11,
+  "event": "win_pr",
+  "title": "Talk of the World",
+  "title_de": "In aller Munde",
+  "description": "Win the scenario PR Wonder (extended game)",
+  "description_de": "Gewinne das Szenario PR-Wunder (erweiterte Version)",
+  "points": 25,
+  "icon": "magic",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABPRWUND"
+  }
+ },
+ {
+  "id": 12,
+  "event": "win_hurry",
+  "title": "No Time for a Tan",
+  "title_de": "Keine Zeit zum Sonnen",
+  "description": "Win the scenario Hurry Up (extended game)",
+  "description_de": "Gewinne das Szenario Zeitdruck (erweiterte Version)",
+  "points": 25,
+  "icon": "fast",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABHURRY"
+  }
+ },
+ {
+  "id": 13,
+  "event": "win_challenge",
+  "title": "Island Legend",
+  "title_de": "Insellegende",
+  "description": "Win the scenario Challenge (extended game)",
+  "description_de": "Gewinne das Szenario Challenge (erweiterte Version)",
+  "points": 50,
+  "icon": "trophy",
+  "bonus": true,
+  "extended": true,
+  "when": {
+   "film": "ABCHALLE"
+  }
+ },
+ {
+  "id": 20,
+  "event": "first_building",
+  "title": "Open for Business",
+  "title_de": "Wir haben geöffnet",
+  "description": "Finish your first building",
+  "description_de": "Stelle dein erstes Gebäude fertig",
+  "points": 5,
+  "icon": "build",
+  "when": {
+   "any": 1
+  }
+ },
+ {
+  "id": 21,
+  "event": "tent_city",
+  "title": "Tent City",
+  "title_de": "Zeltstadt",
+  "description": "Own 50 camping sites at the same time",
+  "description_de": "Besitze 50 Zeltplätze gleichzeitig",
+  "points": 10,
+  "icon": "flag:green",
+  "when": {
+   "squares": [
+    0
+   ],
+   "n": 50
+  }
+ },
+ {
+  "id": 22,
+  "event": "good_address",
+  "title": "A Good Address",
+  "title_de": "Gute Adresse",
+  "description": "Own a mansion or a Villa Holiday",
+  "description_de": "Besitze eine der beiden größten Villen",
+  "points": 5,
+  "icon": "key",
+  "when": {
+   "own": [
+    [
+     17,
+     18
+    ]
+   ]
+  }
+ },
+ {
+  "id": 23,
+  "event": "grand_hotel",
+  "title": "Five Stars",
+  "title_de": "Fünf Sterne",
+  "description": "Own one of the three biggest hotels",
+  "description_de": "Besitze eines der drei größten Hotels",
+  "points": 10,
+  "icon": "star",
+  "when": {
+   "own": [
+    [
+     39,
+     55,
+     56
+    ]
+   ]
+  }
+ },
+ {
+  "id": 24,
+  "event": "club_culture",
+  "title": "Club Culture",
+  "title_de": "Clubkultur",
+  "description": "Own the Marine Club and the Jungle Club",
+  "description_de": "Besitze den Marine Club und den Jungle Club",
+  "points": 10,
+  "icon": "sun:orange",
+  "when": {
+   "own": [
+    [
+     66
+    ],
+    [
+     67
+    ]
+   ]
+  }
+ },
+ {
+  "id": 25,
+  "event": "night_shift",
+  "title": "Night Shift",
+  "title_de": "Nachtschicht",
+  "description": "Own a casino, a disco and a theatre",
+  "description_de": "Besitze Casino, Disco und Theater",
+  "points": 10,
+  "icon": "dice",
+  "when": {
+   "own": [
+    [
+     73
+    ],
+    [
+     74
+    ],
+    [
+     75
+    ]
+   ]
+  }
+ },
+ {
+  "id": 26,
+  "event": "family_day",
+  "title": "Family Day",
+  "title_de": "Familientag",
+  "description": "Own a zoo and a water park",
+  "description_de": "Besitze einen Zoo und einen Wasserpark",
+  "points": 10,
+  "icon": "fish",
+  "when": {
+   "own": [
+    [
+     69
+    ],
+    [
+     70
+    ]
+   ]
+  }
+ },
+ {
+  "id": 27,
+  "event": "sports_day",
+  "title": "Sports Day",
+  "title_de": "Sportfest",
+  "description": "Own a football pitch, a tennis court, a volleyball court, a pool and crazy golf",
+  "description_de": "Besitze Bolzplatz, Tennisplatz, Volleyball, Pool und Minigolf",
+  "points": 10,
+  "icon": "medal",
+  "when": {
+   "own": [
+    [
+     6
+    ],
+    [
+     7
+    ],
+    [
+     58
+    ],
+    [
+     9
+    ],
+    [
+     65
+    ]
+   ]
+  }
+ },
+ {
+  "id": 28,
+  "event": "jet_set",
+  "title": "Jet Set",
+  "title_de": "Jetset",
+  "description": "Own one of the two biggest airports",
+  "description_de": "Besitze einen der beiden größten Flughäfen",
+  "points": 10,
+  "icon": "rocket",
+  "when": {
+   "own": [
+    [
+     48,
+     49,
+     50,
+     51,
+     85,
+     86
+    ]
+   ]
+  }
+ },
+ {
+  "id": 29,
+  "event": "all_aboard",
+  "title": "All Aboard",
+  "title_de": "Leinen los",
+  "description": "Own the biggest harbour",
+  "description_de": "Besitze den größten Hafen",
+  "points": 10,
+  "icon": "anchor",
+  "when": {
+   "own": [
+    [
+     104,
+     105,
+     106,
+     107
+    ]
+   ]
+  }
+ },
+ {
+  "id": 30,
+  "event": "somebody_has_to",
+  "title": "Somebody Has to Do It",
+  "title_de": "Einer muss es ja machen",
+  "description": "Own a power plant and a sewage plant",
+  "description_de": "Besitze ein Kraftwerk und eine Kläranlage",
+  "points": 5,
+  "icon": "bolt",
+  "when": {
+   "own": [
+    [
+     32
+    ],
+    [
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "id": 31,
+  "event": "souvenir",
+  "title": "Souvenir Hunter",
+  "title_de": "Souvenirjäger",
+  "description": "Put up one of the nine landmarks",
+  "description_de": "Stelle eines der neun Wahrzeichen auf",
+  "points": 10,
+  "icon": "compass",
+  "when": {
+   "own": [
+    [
+     29
+    ],
+    [
+     30
+    ],
+    [
+     35
+    ],
+    [
+     37
+    ],
+    [
+     60
+    ],
+    [
+     108
+    ],
+    [
+     110
+    ],
+    [
+     125
+    ],
+    [
+     126
+    ]
+   ],
+   "n": 1
+  }
+ },
+ {
+  "id": 32,
+  "event": "world_tour",
+  "title": "World Tour",
+  "title_de": "Weltreise",
+  "description": "Own three different landmarks",
+  "description_de": "Besitze drei verschiedene Wahrzeichen",
+  "points": 25,
+  "icon": "map",
+  "when": {
+   "own": [
+    [
+     29
+    ],
+    [
+     30
+    ],
+    [
+     35
+    ],
+    [
+     37
+    ],
+    [
+     60
+    ],
+    [
+     108
+    ],
+    [
+     110
+    ],
+    [
+     125
+    ],
+    [
+     126
+    ]
+   ],
+   "n": 3
+  }
+ },
+ {
+  "id": 33,
+  "event": "around_the_world",
+  "title": "Around the World",
+  "title_de": "Einmal um die Welt",
+  "description": "Own all nine landmarks",
+  "description_de": "Besitze alle neun Wahrzeichen",
+  "points": 50,
+  "icon": "map:gold",
+  "bonus": true,
+  "when": {
+   "own": [
+    [
+     29
+    ],
+    [
+     30
+    ],
+    [
+     35
+    ],
+    [
+     37
+    ],
+    [
+     60
+    ],
+    [
+     108
+    ],
+    [
+     110
+    ],
+    [
+     125
+    ],
+    [
+     126
+    ]
+   ],
+   "n": 9
+  }
+ },
+ {
+  "id": 34,
+  "event": "market_forces",
+  "title": "Market Forces",
+  "title_de": "Der Markt regelt das",
+  "description": "See a rival go bankrupt",
+  "description_de": "Erlebe, wie ein Konkurrent pleitegeht",
+  "points": 10,
+  "icon": "skull",
+  "when": {
+   "film": "PLEITE"
+  }
+ },
+ {
+  "id": 35,
+  "event": "comfortable",
+  "title": "Comfortable",
+  "title_de": "Gut gepolstert",
+  "description": "Have £20 million (50 million DM) in the bank",
+  "description_de": "Habe 50 Millionen DM (20 Millionen £) auf dem Konto",
+  "points": 10,
+  "icon": "coins:green",
+  "when": {
+   "money": 5000000
+  }
+ },
+ {
+  "id": 36,
+  "event": "beyond_counting",
+  "title": "Lost Count",
+  "title_de": "Nicht mehr zu zählen",
+  "description": "Have £100 million (250 million DM) in the bank",
+  "description_de": "Habe 250 Millionen DM (100 Millionen £) auf dem Konto",
+  "points": 25,
+  "icon": "gem:gold",
+  "when": {
+   "money": 25000000
+  }
+ },
+ {
+  "id": 37,
+  "event": "millennium",
+  "title": "Millennium Bug Free",
+  "title_de": "Jahrtausendsicher",
+  "description": "Take an island into the year 2000",
+  "description_de": "Bringe eine Insel ins Jahr 2000",
+  "points": 5,
+  "icon": "sparkles",
+  "when": {
+   "day": 1462
+  }
+ }
+]
