@@ -263,8 +263,36 @@ apart from the screenshots in `docs/screenshots`, which show the game running in
 The game runs from the player's own CD. The port's own code is MIT‑licensed (see `LICENSE`).
 Bundled third‑party components are listed in `THIRD_PARTY_NOTICES.md`.
 
+## Thanks
+
+**[maci0](https://github.com/maci0)** deserves the biggest thank-you. He got in touch, pointed this project
+to his work and collected links to everyone else working on Holiday Island in one place:
+
+* [holidaydecomp](https://github.com/maci0/holidaydecomp), a reconstruction of the game's source that builds
+  the original programs byte for byte. Its documentation of how the game works inside helped with the bug
+  fixes, the building cheats, the zoom, the achievements and the German extended edition.
+* [Holiday Free Data](https://github.com/maci0/holiday-free-data), the free pictures, films, voices, sounds and
+  music behind the "Free art and sound" mod. It includes recordings by Bert76 (ducks) and avphillips (gull)
+  from Wikimedia Commons, and instruments from the Versilian Studios Chamber Orchestra Community Edition.
+
+Thanks also to:
+
+* **[Doridian](https://github.com/Doridian)** for [VacationDestination](https://github.com/Doridian/VacationDestination),
+  a decompilation and native port of the game, whose notes helped find several of the original's bugs.
+* **[elripalda](https://github.com/elripalda)** for [RecompLauncher](https://github.com/elripalda/RecompLauncher) and
+  [Recomp Achievements](https://github.com/elripalda/RecompAchievements).
+
+Project Sunburn contains no code from any of these projects.
+
+Other ways to play or explore Holiday Island:
+[HolidayIsland-SourcePort](https://github.com/BockwurstWilly/HolidayIsland-SourcePort) by BockwurstWilly,
+[OpenHolidayIsland](https://github.com/dtnprt/OpenHolidayIsland) by dtnprt,
+[openHI](https://github.com/darookee/openHI) by darookee and
+[VacIsland](https://github.com/Dan2908/VacIsland) by Dan2908.
+
 ## Credits & licenses
 * Holiday Island © 1996 Sunflowers Interactive. Game data comes from your own CD and isn't included.
 * GeneralUser GS SoundFont © S. Christian Collins, redistributed under its license (see `web/soundfont/LICENSE.txt`).
+* Holiday Free Data by maci0 (CC0 1.0), downloaded on request by the "Free art and sound" mod.
 * spessasynth_lib (Apache‑2.0) for SoundFont synthesis.
 * Interface font glyphs rendered from DejaVu Sans (Bitstream Vera license).
