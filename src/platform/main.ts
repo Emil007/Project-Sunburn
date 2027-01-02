@@ -5,6 +5,7 @@ import { initScenarios, renderScenarios, type Scenario } from './scenarios';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
 import { CTRL, CTRL_INTS, EV_BASE, EV_CAP, EV_SIZE, EVT, FRAME_MAX, CURSOR_MAX, WorkerMsg } from './proto';
 import { STRINGS } from './i18n';
+import { splitSave } from '../mods/savedata';
 import { zipSync, unzipSync } from 'fflate';
 import { WorkletSynthesizer, Sequencer } from 'spessasynth_lib';
 
@@ -211,6 +212,12 @@ async function importFiles(fl: File[]) {
 // German release and in the original game. A zip moves them between versions, devices, the web and the
 // desktop app, or to a real Windows 3.1 install.
 // the saved islands (MAPS\*.MAP): date, player, rename, delete, download one
+// a saved game exactly as the original game wrote it: without the block the mods add behind it
+const originalSave = (d: Uint8Array) => d.slice(0, splitSave(d).size);
+function download(data: Uint8Array, name: string, type = 'application/octet-stream') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data as BlobPart], { type })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 async function manageSaves(lang: Lang) {
   const files = (await loadSaves(lang)).filter((f) => /(^|\\)MAPS\\[^\\]+\.MAP$/i.test(f.path));
   const info = new Map((await loadSaveInfo(lang)).map((f) => [f.path, f]));
@@ -230,7 +237,8 @@ async function manageSaves(lang: Lang) {
     const pic = savePicture(f.data); if (pic) { pic.className = 'pic'; row.append(pic); }
     const btn = (label: string, fn: () => void, cls = 'btn ghost small') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; return b; };
     row.append(meta,
-      btn(t('savesDownload'), () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.data as BlobPart])); a.download = name + '.MAP'; document.body.append(a); a.click(); a.remove(); }),
+      btn(t('savesDownload'), () => download(f.data, name + '.MAP')),
+      ...(splitSave(f.data).extra ? [Object.assign(btn(t('savesOriginal'), () => download(originalSave(f.data), name + '.MAP')), { title: t('savesOriginalHelp') })] : []),
       btn(t('savesRename'), async () => {
         const nn = (prompt(t('savesRenameQ'), name) || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 8);
         if (!nn || nn === name.toUpperCase()) return;
@@ -239,6 +247,11 @@ async function manageSaves(lang: Lang) {
       }),
       btn(t('remove'), async () => { if (!confirm(t('savesDeleteQ').replace('{n}', name))) return; await persistSave(lang, f.path, null); row.remove(); }, 'btn danger small'));
     box.appendChild(row);
+  }
+  if (files.length) {
+    const all = document.createElement('div'); all.className = 'saverow'; const note = document.createElement('div'); note.className = 'meta';
+    note.appendChild(document.createElement('span')).textContent = t('savesOriginalHelp');
+    const b = document.createElement('button'); b.className = 'btn ghost small'; b.textContent = t('savesOriginalAll'); b.onclick = () => void exportSaves(lang, true); all.append(note, b); box.prepend(all);
   }
   const p = showModal(t('savesTitle'), '', 0);
   $('modalText').appendChild(box);
@@ -304,15 +317,12 @@ async function musicPlayer(lang: Lang) {
   if (!list.length) status.textContent = t('jbNone');
   await p;
 }
-async function exportSaves(lang: Lang) {
-  const files = await loadSaves(lang);
+async function exportSaves(lang: Lang, original = false) {
+  const files = (await loadSaves(lang)).filter((f) => !original || /(^|\\)MAPS\\[^\\]+\.MAP$/i.test(f.path));
   if (!files.length) { await showModal(t('savesTitle'), t('savesNone'), 0); return; }
   const z: Record<string, Uint8Array> = {};
-  for (const f of files) z[f.path.replace(/\\/g, '/')] = f.data;
-  const blob = new Blob([zipSync(z, { level: 6 }) as BlobPart], { type: 'application/zip' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `ProjectSunburn-saves-${lang}-${new Date().toISOString().slice(0, 10)}.zip`;
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  for (const f of files) z[f.path.replace(/\\/g, '/')] = original ? originalSave(f.data) : f.data;
+  download(zipSync(z, { level: 6 }), `ProjectSunburn-saves-${original ? 'original-' : ''}${lang}-${new Date().toISOString().slice(0, 10)}.zip`, 'application/zip');
   hiLog('info', `exported ${files.length} save files (${lang})`);
 }
 async function importSaves(lang: Lang, picked: File[]) {

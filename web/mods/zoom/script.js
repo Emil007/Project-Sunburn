@@ -229,8 +229,40 @@ const lacks = (cx, cy, L) => { const k = keyOf(cx, cy), p = pieces.get(k); retur
 const sizeFor = (k) => { let L = 2; while (L < 16 && 1 / (L * 2) >= k - 1e-9) L *= 2; return L; };
 function safe() { const u = api.win16.user; return !u.capture && !api.win16.gdi.skipDraw; }
 let working = false, pendingWork = false, lastWork = 0;
+// While the view is not zoomed out, the picture of the island is made ready and kept up to date a little at a time
+// (a strip, then a pause of several times as long), so that it is all there when you zoom out.
+let filled = false, lastInput = 0, todo = [], nextBack = 0, nextList = 0;
+function background() {
+  const now = performance.now(); if (now < nextBack) return;
+  nextBack = now + 60; const v = view(); if (!v) return; working = true;
+  try {
+    palette(); lastViewH = Math.min(v.r.h, v.t.h_ - 75);
+    if (now >= nextList) {
+      nextList = now + 2000; const before = pieces; lookForChanges(now); if (!area) return; if (pieces !== before) todo = [];
+      if (!todo.length) { const z0 = z, c0 = cam; z = 0; cam = {}; clampCam(v.r); todo = wanted(v).reverse(); z = z0; cam = c0; }
+    }
+    const rows = Math.max(1, Math.floor(lastViewH / CH)), need = (x, y) => !pieces.has(keyOf(x, y)) || dirty.has(keyOf(x, y));
+    let painted = false;
+    while (A && todo.length && performance.now() - now < (painted ? 8 : 4)) {
+      const [cx, cy] = todo.pop(); if (need(cx, cy) && piece(cx, cy, rows, need)) painted = true;
+    }
+    // about half of the time while the mouse and keys rest, a quarter while you do something
+    if (painted) { const t = performance.now(); nextBack = t + (t - now) * (t - lastInput > 400 ? 1 : 3); }
+    if (!todo.length) { nextBack = nextList; if (!filled) { filled = true; api.log(`the picture of the whole island is ready (${pieces.size} pieces, ${paintMs.toFixed(1)} ms each)`); } }
+  } catch (e) { api.log('zoom: ' + (e && e.message)); A = null; } finally { working = false; }
+}
+// paint one piece, with those above it that are missing too (one strip covers several); false: only sea, nothing to paint
+function piece(cx, cy, rows, need) {
+  if (isSea(cx, cy)) {
+    if (!sea) { paint(cx, cy); sea = pieces.get(keyOf(cx, cy)) || null; if (sea) seaColour = average(sea[16]); return true; }
+    pieces.delete(keyOf(cx, cy)); pieces.set(keyOf(cx, cy), { ...sea, cx, cy }); dirty.delete(keyOf(cx, cy)); stamp++; return false;
+  }
+  let top = cy; while (cy - top < rows - 1 && (top - 1) * CH > area.y0 - CH && need(cx, top - 1) && !isSea(cx, top - 1)) top--;
+  paint(cx, top); return true;
+}
 function work() {
-  if (!out() || working || !safe()) return;
+  if (!A || working || !safe()) return;
+  if (!out()) { background(); return; }
   const v = view(); if (!v) return; working = true;
   try {
     palette(); lastViewH = Math.min(v.r.h, v.t.h_ - 75); lookForChanges(performance.now());
@@ -243,14 +275,7 @@ function work() {
     for (const [cx, cy] of list) {
       if (!A || performance.now() - t0 > 12) { pendingWork = true; break; }
       if (!lacks(cx, cy, L)) continue;                     // painted along with another one
-      if (isSea(cx, cy)) {
-        if (!sea) { paint(cx, cy); sea = pieces.get(keyOf(cx, cy)) || null; if (sea) seaColour = average(sea[16]); }
-        else { pieces.delete(keyOf(cx, cy)); pieces.set(keyOf(cx, cy), { ...sea, cx, cy }); dirty.delete(keyOf(cx, cy)); stamp++; }
-        continue;
-      }
-      // start a little higher when the pieces above are missing too: one strip covers several
-      let top = cy; while (cy - top < rows - 1 && (top - 1) * CH > area.y0 - CH && lacks(cx, top - 1, L) && !isSea(cx, top - 1)) top--;
-      paint(cx, top);
+      piece(cx, cy, rows, (x, y) => lacks(x, y, L));
     }
     if (pieces.size > KEEP_HALF) { let n = pieces.size - KEEP_HALF; for (const p of pieces.values()) { if (n-- <= 0) break; p[2] = null; } }
     lastWork = performance.now();
@@ -353,6 +378,7 @@ function bring(wx, wy, v) {
   const c = cam; lastO = ''; follow(v); cam = c; moved = performance.now();   // the camera stays where it is
 }
 api.onInput((e) => {
+  lastInput = performance.now();
   if (e.type !== 'mousemove' && e.type !== 'mousedown' && e.type !== 'mouseup') return false;
   pointer = { x: e.x, y: e.y };
   if (z === 1 || (z < 1 && (!A || !cam || !area))) return false;
@@ -421,6 +447,7 @@ api.onCommand((cmd) => {
 });
 // the view changes all the time (the game redraws only what changed); painting goes on while the game is idle
 api.onTick((now) => {
+  if (A && !out() && todo.length && performance.now() >= nextBack && safe()) { const v = view(); if (v) api.win16.user.post(v.t.h, 0, 0, 0); }
   if (z === 1) return;
   api.redraw();
   if (pendingWork && out()) { const v = view(); if (v) api.win16.user.post(v.t.h, 0, 0, 0); }
