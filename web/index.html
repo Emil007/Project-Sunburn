@@ -57,6 +57,17 @@
     </div>
   </section>
 
+  <details class="card" id="scnCard">
+    <summary><span data-i18n="scenarios">Scenarios</span> <span class="badge" id="scnCount"></span></summary>
+    <p class="muted small" data-i18n="scnHelp">Your own islands, goals and events. A scenario is a small file or a link; it contains nothing from the disc.</p>
+    <div class="row mods-bar" id="scnBar">
+      <button class="btn secondary" id="scnNew" data-i18n="scnNew">New scenario…</button>
+      <label class="btn secondary"><input type="file" id="scnPick" accept=".json" multiple><span data-i18n="scnAdd">Add from file…</span></label>
+    </div>
+    <div id="scnStatus" class="status" hidden></div>
+    <div id="scnList" class="modlist"></div>
+  </details>
+
   <details class="card" id="modsCard">
     <summary><span data-i18n="mods">Mods</span> <span class="badge" id="modsCount"></span></summary>
     <p class="muted small" data-i18n="modsHelp">Without mods the game looks and plays exactly like the 1996 original. Mods add filters, a bigger island view, comfort features and fixes. Changes apply the next time you start the game.</p>

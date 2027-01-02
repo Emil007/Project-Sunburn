@@ -30,6 +30,18 @@ export interface CompositorOptions { shadows?: boolean; fadeMs?: number; dim?: n
 const hex = (s: string) => Uint8Array.from((s.replace(/[^0-9a-f?]/gi, '').match(/.{2}/g) || []).map(x => x === '??' ? -1 : parseInt(x, 16)) as any as number[]);
 const patternOf = (s: string) => (s.replace(/\s+/g, '').match(/.{2}/g) || []).map(x => (x === '??' ? -1 : parseInt(x, 16)));
 
+// Mods' data at the end of a saved game: JSON, its length (4 bytes) and this mark. The original game ignores it.
+const SAVE_MARK = new TextEncoder().encode('SUNBURN1'), SAVE_MIN = 400000;
+export function splitSave(d: Uint8Array): { size: number; extra: Record<string, any> | null } {
+  const n = d.length, m = n - SAVE_MARK.length; if (m < 4 || SAVE_MARK.some((c, i) => d[m + i] !== c)) return { size: n, extra: null };
+  const len = new DataView(d.buffer, d.byteOffset + m - 4, 4).getUint32(0, true), from = m - 4 - len; if (from < 0) return { size: n, extra: null };
+  try { return { size: from, extra: JSON.parse(new TextDecoder().decode(d.subarray(from, from + len))) }; } catch { return { size: n, extra: null }; }
+}
+function joinSave(d: Uint8Array, extra: Record<string, any>): Uint8Array {
+  const j = new TextEncoder().encode(JSON.stringify(extra)), out = new Uint8Array(d.length + j.length + 4 + SAVE_MARK.length);
+  out.set(d); out.set(j, d.length); new DataView(out.buffer).setUint32(d.length + j.length, j.length, true); out.set(SAVE_MARK, d.length + j.length + 4); return out;
+}
+
 export class ModRuntime {
   fileHooks: FileHook[] = [];
   loadHooks: { mod: string; fn: LoadHook }[] = [];
@@ -39,6 +51,8 @@ export class ModRuntime {
   commandHooks = new Map<string, ((cmd: number, arg: number) => void)[]>();
   apiWraps: { name: string; fn: (args: number[], orig: (a: number[]) => any) => any }[] = [];
   startHooks: (() => void)[] = [];
+  /** what mods keep in saved games (api.onSave), see attach() */
+  saveHooks: { id: string; save: () => any; loaded: (data: any, path: string) => void }[] = [];
   drawHooks: ((px: Uint32Array, w: number, h: number) => void)[] = [];
   inputFilters: ((e: any) => boolean)[] = [];
   /** values the active mods share with each other (api.shared) */
@@ -94,6 +108,9 @@ export class ModRuntime {
       setScreenSize: (w: number, h: number) => { rt.screen = { w: Math.min(3840, Math.max(640, w | 0)), h: Math.min(2160, Math.max(480, h | 0)) }; },
       onFile: (fn: FileHook) => { rt.fileHooks.push(fn); },
       onLoad: (fn: LoadHook) => { rt.loadHooks.push({ mod: id, fn }); },
+      // keep something in every saved game: save() returns what to keep (or nothing), loaded(data) gets it back when the
+      // player loads that game (null if there is nothing). It sits behind the game's own data, which the game never reads.
+      onSave: (save: () => any, loaded: (data: any, path: string) => void) => { rt.saveHooks.push({ id, save, loaded }); },
       onStart: (fn: () => void) => { rt.startHooks.push(fn); },
       onTick: (fn: (now: number) => void) => { rt.tickHooks.push(fn); },
       onCommand: (fn: (cmd: number, arg: number) => void) => { (rt.commandHooks.get(id) || rt.commandHooks.set(id, []).get(id)!).push(fn); },
@@ -161,6 +178,28 @@ export class ModRuntime {
       const def = tbl ? [...tbl.values()].find(d => d.name.toLowerCase() === name.toLowerCase()) : undefined;
       if (!def) { this.log(`wrapApi: ${wr.name} not found`); continue; }
       const orig = def.fn; def.fn = (a: number[]) => wr.fn(a, orig);
+    }
+    // what mods keep in saved games
+    if (this.saveHooks.length) {
+      const vfs = w.vfs, write = vfs.write.bind(vfs), isSave = (p: string, n: number) => /^C:.*\.(MAP|HIS)$/i.test(vfs.full(p)) && n > SAVE_MIN;
+      // the game closes the file and opens it again to add more while it saves: what was added then is taken out first
+      const added = new Map<string, [number, number]>();
+      vfs.write = (p: string, data: Uint8Array) => {
+        const key = vfs.full(p), old = added.get(key); added.delete(key);
+        if (old && data.length > old[1] && splitSave(data.subarray(0, old[1])).size === old[0]) { const d = new Uint8Array(data.length - old[1] + old[0]); d.set(data.subarray(0, old[0])); d.set(data.subarray(old[1]), old[0]); data = d; }
+        if (isSave(p, data.length) && !splitSave(data).extra) {
+          const extra: Record<string, any> = {};
+          for (const h of this.saveHooks) { try { const x = h.save(); if (x !== undefined && x !== null) extra[h.id] = x; } catch (e: any) { this.log(`[${h.id}] onSave error: ${e?.message || e}`); } }
+          if (Object.keys(extra).length) { const n = data.length; data = joinSave(data, extra); added.set(key, [n, data.length]); }
+        }
+        return write(p, data);
+      };
+      // a game is loaded when the game has read a saved game to its end (the scenarios on the CD count, too)
+      w.fileClosed = (f) => {
+        if (f.dirty || !/\.(MAP|HIS)$/i.test(f.path) || f.size < SAVE_MIN) return;
+        const { extra, size } = splitSave(f.data.subarray(0, f.size)); if (f.pos < size * 0.9) return;
+        for (const h of this.saveHooks) { try { h.loaded(extra?.[h.id] ?? null, f.path); } catch (e: any) { this.log(`[${h.id}] onSave loaded error: ${e?.message || e}`); } }
+      };
     }
     // file hooks on the VFS
     if (this.fileHooks.length) {

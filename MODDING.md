@@ -167,6 +167,8 @@ api.toUI(data)                      // message to this mod's ui.js (api.onMessag
 api.onFile((drive, path, read) => bytes | null)   // serve or replace any file read by the game
 api.onLoad((ctx) => { … })          // the EXE is in memory: patch code/data, edit forms
 api.onStart(() => { … })            // right before the game's first instruction
+api.onSave(() => data, (data) => { … })   // keep something in every saved game and get it back when the player loads it (null: nothing there).
+                                 // It is added behind the game's own data, so the save still works without your mod and in the original game
 api.onTick((ms) => { … })           // ~ every few ms of game time
 api.wrapApi('USER.MessageBox', (args, orig) => orig(args))   // hook a Windows API function
 api.mem      // { r8, r16, w8, w16, lin, ds(), seg(n) } – 16-bit memory (selector:offset)

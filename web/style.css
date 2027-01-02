@@ -162,3 +162,15 @@ footer { text-align: center; margin-top: auto; } footer a { color: var(--muted);
 .ach.got { opacity: 1; border-color: var(--sun); }
 .ach i { font-style: normal; font-size: 20px; color: var(--muted); } .ach.got i { color: var(--sun); }
 .ach div { flex: 1; min-width: 0; } .ach b { display: block; font-size: 13px; } .ach span { font-size: 12px; color: var(--muted); } .ach small { color: var(--muted); font-size: 11px; }
+
+/* scenarios */
+.scn .goal { font-size: 12px; color: var(--sun); margin-top: 4px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.scnedit .grid > h4 { margin-top: 14px; }
+.scnedit input[type=text], .scnedit input[type=number], .scnedit textarea { background: rgba(255, 255, 255, .08); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
+.scnedit .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .scnedit .inline > * { width: auto; flex: 0 1 auto; } .scnedit .inline input[type=number] { width: 110px; } .scnedit .inline input[type=text] { flex: 1 1 180px; }
+.scnedit .rows { display: grid; gap: 8px; margin-top: 10px; justify-items: start; } .scnedit .rows > .inline { width: 100%; }
+.scnedit label.chk { display: flex; gap: 8px; align-items: center; justify-content: flex-start; font-size: 13px; cursor: pointer; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; } .kinds > div { display: grid; gap: 4px; align-content: start; }
+.scnedit > .acts { margin-top: 18px; }
+#scnBar[hidden] { display: none; }

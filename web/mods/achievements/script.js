@@ -22,7 +22,7 @@ api.onLoad((ctx) => {
 const got = new Set(); let cheated = false, lastDay = 0, given = null;
 function unlock(a) { if (cheated || got.has(a.event)) return; got.add(a.event); api.log('achievement: ' + a.event); api.toUI({ unlock: a.event }); }
 api.onFile((drive, path) => {
-  const m = /^FILM(?:HI|LO)\\([^\\]+)\.AVI$/.exec(path); if (!m) return;
+  const m = /^FILM(?:HI|LO)\\([^\\]+)\.AVI$/.exec(path); if (!m || api.shared.scenario) return;     // scenarios from the editor are easy to win
   for (const a of list) if (a.when.film === m[1]) { watchCheats(); unlock(a); }
 });
 function watchCheats() {
@@ -37,7 +37,7 @@ api.onTick((now) => {
   // a new island: the clock starts again in January 1996
   if (day < lastDay && day < 32) { cheated = false; api.shared.cheated = false; given = null; }
   const fresh = lastDay === 0 || day < lastDay; lastDay = day;
-  watchCheats(); if (cheated) return;
+  watchCheats(); if (cheated || api.shared.scenario) return;
   const map = (o) => { const sel = m.r16(ds, o + 2); return sel ? m.lin(sel, m.r16(ds, o)) : -1; };
   const b = map(A.buildings), w = map(A.owners); if (b < 0 || w < 0) return;
   const own = new Uint32Array(256), u8 = m.u8;

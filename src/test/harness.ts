@@ -75,6 +75,8 @@ const loadModDir = (dir: string, settings: Record<string, any> = {}): ActiveMod 
   return { manifest, files, settings: s, packs };
 };
 const modList: ActiveMod[] = opt('mods') ? opt('mods').split(/,(?![^{]*})/).map(m => { const i = m.indexOf('='); const id = i < 0 ? m : m.slice(0, i), js = i < 0 ? '' : m.slice(i + 1); return loadModDir(path.join('web/mods', id), js ? JSON.parse(js) : {}); }) : [];
+// one setting from a file: --setfile scenarios.start=scenario.json
+if (opt('setfile')) { const [k, f] = opt('setfile').split('='), [id, key] = k.split('.'); const m = modList.find((x) => x.manifest.id === id); if (m) m.settings[key] = fs.readFileSync(f, 'utf8'); }
 const res = opt('res', '640x480').split('x').map(Number);
 let rt: ModRuntime | null = null;
 let C: MemFS; let Dfs: any; let lang = 'en';

@@ -222,7 +222,7 @@ export function installKernel(w: Win16) {
   const doClose = (h: number) => {
     const f = files[h]; if (!f) return -6;
     if (f.dirty) w.vfs.write(f.path, f.data.slice(0, f.size));
-    files[h] = null; return 0;
+    files[h] = null; w.fileClosed?.(f); return 0;
   };
   const doSeek = (h: number, off: number, how: number) => {
     const f = files[h]; if (!f) return -6;

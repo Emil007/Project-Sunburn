@@ -1,5 +1,6 @@
 // UI thread: launcher, disc library (OPFS), renderer (WebGL2), audio, MIDI, input.
 import { renderAchievements } from './achievements';
+import { initScenarios, renderScenarios, type Scenario } from './scenarios';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
 import { CTRL, CTRL_INTS, EV_BASE, EV_CAP, EV_SIZE, EVT, FRAME_MAX, CURSOR_MAX, WorkerMsg } from './proto';
 import { STRINGS } from './i18n';
@@ -405,7 +406,7 @@ function renderLibrary() {
   }
   ($('playBtn') as HTMLButtonElement).disabled = !settings.lang;
   renderMods();
-  void renderAchievements(settings.ui === 'de');
+  void renderAchievements(settings.ui === 'de'); renderScenarios();
   void updateBackdrop();
 }
 
@@ -660,7 +661,7 @@ function hostSize() {
   return { w: Math.round(w / k), h: Math.round(h / k) };
 }
 let session: { stop: () => void } | null = null;
-async function startGame() {
+async function startGame(scenario?: Scenario) {
   const lang = settings.lang as Lang; const disc = library.get(lang); if (!disc) return;
   $('launcher').hidden = true; $('backdrop').hidden = true; const game = $('game'); game.hidden = false;
   const loading = $('loading'); loading.hidden = false; $('loadingText').textContent = t('starting');
@@ -668,6 +669,7 @@ async function startGame() {
   if (!crossOriginIsolated) { showModal(t('errTitle'), t('noIsolation'), 0).then(() => location.reload()); return; }
   let mods: ActiveMod[] = [];
   try { mods = await buildActive(lang); } catch (e) { hiLog('error', 'loading mods failed', e); }
+  if (scenario) { const m = mods.find((x) => x.manifest.id === 'scenarios'); if (m) m.settings.start = JSON.stringify(scenario); }
   hiLog('info', `start: disc ${lang}, settings ${JSON.stringify(settings)}, canvas ${canvas.clientWidth}x${canvas.clientHeight} @${devicePixelRatio}`);
   for (const m of mods) hiLog('info', `mod ${m.manifest.id} ${m.manifest.version || ''} ${JSON.stringify(m.settings)}`);
   // "shader" may name its file through settings: "{style}.glsl" with the setting style = "crt" -> crt.glsl
@@ -1032,6 +1034,7 @@ async function main() {
   await loadLibrary(); renderLibrary();
   await loadCatalogue(); bindModSettings(); renderMods({ t, ui: () => settings.ui as 'en' | 'de', lang: () => (settings.lang || 'en') as string, modal: showModal });
   (window as any).__hi = { settings, library, importFiles, startGame, logText };
+  initScenarios({ de: () => settings.ui === 'de', lang: () => settings.lang || 'en', canPlay: () => library.has(settings.lang as Lang), play: (s) => void startGame(s), ask: async (title, text) => (await showModal(title, text, 4)) === 6 }); renderScenarios();
   await applyLaunchOptions();
 }
 // desktop app started with options (RecompLauncher, a shortcut, a disc image dropped on the program)

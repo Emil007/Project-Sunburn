@@ -17,6 +17,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/zoom.png" alt="The whole island on one screen, and the same resort at normal size" width="100%"><br><em>Zoom: the whole island on one screen, and the blue hotels on it at normal size</em></p>
 
+<p align="center"><img src="docs/screenshots/scenarios.png" alt="The scenario editor, and a scenario with its goal window in the game" width="100%"><br><em>Scenario editor: your own islands, goals and events, shared as a link</em></p>
+
 <p align="center"><img src="docs/screenshots/advisor.png" alt="The island advisor explaining a hotel, with the island coloured by location" width="100%"><br><em>Island advisor: why a building is full or empty, and where the good places are (blue)</em></p>
 
 <p align="center"><img src="docs/screenshots/free-art.png" alt="The same place with the disc's pictures and with the free ones" width="100%"><br><em>Free art: the same place with the pictures from the disc, and with the free ones</em></p>
@@ -149,6 +151,24 @@ routines, so everything that follows (news, auctions, bankruptcies) happens by t
 
 Cheats from the menu never cost you the win. The game also has a hidden developer key in the German
 release: **Ctrl + Shift + Alt + N / M** make the game clock faster or slower.
+
+## Scenario editor
+
+Under **Scenarios** on the start page you make your own games and play other people's. You choose
+
+* the **island**: a new one (atoll, group or one large island, with more or less land, hills and rivers) or one
+  of the maps on your CD. Each new island has a number, and the same settings with the same number give the same
+  island for everyone, in the English and the German game.
+* the **start**: money, debts, credit limit, year, level, up to seven rivals and their money
+* the **goals**: company value, guests a month, reputation, all rivals bankrupt, buildings to own, or simply
+  holding out, with or without a time limit
+* the **events**: storm floods, earthquakes, oil spills, money and messages on dates you set
+* the **buildings**: what can't be built, and whether later buildings come at their usual time, at once or never
+
+**Copy link** gives you a link that holds the whole scenario. It opens in the web version, and the part behind
+the `#` is not sent to the server. **Save as file** makes a small `.json` file. Neither contains anything from
+the disc. In the game, **T** shows the goals and how far you are. Saved games remember their scenario, and you
+win or lose with the game's own films and results. Achievements are off while you play one.
 
 ## Original bugs that are fixed
 

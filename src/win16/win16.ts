@@ -48,6 +48,7 @@ export class Win16 {
   findResource!: (hInst: number, name: number, type: number) => number;
   resData!: (h: number) => Uint8Array | undefined;
   fileApi!: any;
+  fileClosed?: (f: { path: string; data: Uint8Array; size: number; pos: number; dirty: boolean }) => void;
   mmTick: () => void = () => {};
   private scratchSel = 0; private scratchTop = 0; private scratchStack: number[] = [];
   private nativeHandles = new Map<string, number>();
