@@ -18,7 +18,8 @@ export const STRINGS = {
     storeFailed: 'The disc works for this session, but could not be stored permanently:', remove: 'Remove', removeConfirm: 'Remove this disc from the library? Your saved games are kept.',
     starting: 'Starting Holiday Island…', loadingSf: 'Loading the music SoundFont…', errTitle: 'Cannot start', crashTitle: 'The game stopped unexpectedly',
     noIsolation: 'This page needs cross-origin isolation for the emulator. The page will now reload to enable it.',
-    quitTitle: 'Quit', quitGame: 'Quit to launcher', saveLog: 'Save log', touchHelp: 'Touch: tap = click, hold = right click, drag = drag, two fingers = scroll the island, three-finger tap = menu', installApp: 'Install app', fullscreen: 'Fullscreen (F11)', quitText: 'Leave the game and return to the launcher? Unsaved progress is lost.', close: 'Close', cancel: 'Cancel', abort: 'Abort', retry: 'Retry', ignore: 'Ignore', yes: 'Yes', no: 'No',
+    quitTitle: 'Quit', quitGame: 'Quit to launcher', saveLog: 'Save log', touchHelp: 'Touch: tap = click, hold = right click, drag = drag, two fingers = scroll the island, pinch = zoom, three-finger tap = menu',
+    tbIsland: 'Whole island', tbUndo: 'Undo', tbAdvisor: 'Island advisor', tbStats: 'Statistics', tbGoals: 'Goals', tbKeys: 'Keyboard', tbMenu: 'Menu', tbMore: 'Show or hide the buttons', installApp: 'Install app', fullscreen: 'Fullscreen (F11)', quitText: 'Leave the game and return to the launcher? Unsaved progress is lost.', close: 'Close', cancel: 'Cancel', abort: 'Abort', retry: 'Retry', ignore: 'Ignore', yes: 'Yes', no: 'No',
   },
   de: {
     scenarios: 'Szenarien', scnHelp: 'Eigene Inseln, Ziele und Ereignisse. Ein Szenario ist eine kleine Datei oder ein Link; von der CD ist nichts darin.', scnNew: 'Neues Szenario…', scnAdd: 'Aus Datei hinzufügen…',
@@ -39,6 +40,7 @@ export const STRINGS = {
     storeFailed: 'Die CD funktioniert in dieser Sitzung, konnte aber nicht dauerhaft gespeichert werden:', remove: 'Entfernen', removeConfirm: 'Diese CD aus der Bibliothek entfernen? Spielstände bleiben erhalten.',
     starting: 'Holiday Island startet…', loadingSf: 'Lade Musik-SoundFont…', errTitle: 'Start nicht möglich', crashTitle: 'Das Spiel wurde unerwartet beendet',
     noIsolation: 'Diese Seite benötigt Cross-Origin-Isolation für den Emulator. Die Seite wird neu geladen, um sie zu aktivieren.',
-    quitTitle: 'Beenden', quitGame: 'Zum Startbildschirm', saveLog: 'Log speichern', touchHelp: 'Touch: Tippen = Klick, Halten = Rechtsklick, Ziehen = Ziehen, zwei Finger = Insel scrollen, Tippen mit drei Fingern = Menü', installApp: 'App installieren', fullscreen: 'Vollbild (F11)', quitText: 'Spiel verlassen und zum Startbildschirm zurückkehren? Nicht gespeicherter Fortschritt geht verloren.', close: 'Schließen', cancel: 'Abbrechen', abort: 'Abbrechen', retry: 'Wiederholen', ignore: 'Ignorieren', yes: 'Ja', no: 'Nein',
+    quitTitle: 'Beenden', quitGame: 'Zum Startbildschirm', saveLog: 'Log speichern', touchHelp: 'Touch: Tippen = Klick, Halten = Rechtsklick, Ziehen = Ziehen, zwei Finger = Insel scrollen, Auf-/Zuziehen = Zoom, Tippen mit drei Fingern = Menü', installApp: 'App installieren', fullscreen: 'Vollbild (F11)', quitText: 'Spiel verlassen und zum Startbildschirm zurückkehren? Nicht gespeicherter Fortschritt geht verloren.', close: 'Schließen', cancel: 'Abbrechen', abort: 'Abbrechen', retry: 'Wiederholen', ignore: 'Ignorieren', yes: 'Ja', no: 'Nein',
+    tbIsland: 'Ganze Insel', tbUndo: 'Rückgängig', tbAdvisor: 'Inselberater', tbStats: 'Statistik', tbGoals: 'Ziele', tbKeys: 'Tastatur', tbMenu: 'Menü', tbMore: 'Knöpfe zeigen oder verstecken'
   },
 };

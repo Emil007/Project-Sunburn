@@ -2,6 +2,7 @@
 // (web/mods/scenarios). A scenario holds only settings; the island comes from the game itself, either made anew
 // from a number (the same number gives the same island everywhere) or one of the maps on the player's CD.
 import { deflateSync, inflateSync } from 'fflate';
+import { lucky, monday, shiftWeek, validWeek, weekly, weekOf } from './challenge';
 
 export interface ScenarioEvent { type: 'storm' | 'quake' | 'oil' | 'money' | 'news'; year: number; month: number; amount?: number; text?: string }
 export interface Scenario {
@@ -13,6 +14,7 @@ export interface Scenario {
   disasters: boolean; auctions: boolean; unlocks: 'normal' | 'all' | 'none'; ban: number[];
   events: ScenarioEvent[]; film: number;
   goal: { worth?: number; guests?: number; rivals?: boolean; reputation?: number; own?: [number[], number][] };
+  score?: 'worth' | 'guests'; week?: string;                                        // the challenge of the week: what counts at the end
 }
 
 // what can be built: kinds that belong together (the same building turned), English and German label
@@ -58,6 +60,7 @@ export function clean(o: any): Scenario {
     money: int(o.money, 0, 1e8, 500000), loan: int(o.loan, 0, 1e8, 0), limit: int(o.limit, 0, 1e8, 1000000), rivalMoney: int(o.rivalMoney, 0, 1e8, 500000),
     disasters: o.disasters !== false, auctions: o.auctions !== false, unlocks: ['normal', 'all', 'none'].includes(o.unlocks) ? o.unlocks : 'normal',
     ban: [...new Set((Array.isArray(o.ban) ? o.ban : []).map(Number).filter((k: number) => FIRST.has(k)))] as number[], events, film: int(o.film, 0, 6, 0), goal,
+    ...(['worth', 'guests'].includes(o.score) ? { score: o.score } : {}), ...(/^\d{4}-\d\d$/.test(o.week) ? { week: o.week } : {}),
   };
 }
 
@@ -65,7 +68,7 @@ export function clean(o: any): Scenario {
 const PAGE = 'https://emil007.github.io/Project-Sunburn/';
 const pack = (s: Scenario) => { const { id, ...rest } = s; let b = ''; for (const c of deflateSync(new TextEncoder().encode(JSON.stringify(rest)), { level: 9 })) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 export const unpack = (t: string) => clean(JSON.parse(new TextDecoder().decode(inflateSync(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), { out: new Uint8Array(200000) } as any)).replace(/\0+$/, '')));
-const linkTo = (s: Scenario) => (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : PAGE) + '#scenario=' + pack(s);
+const linkTo = (s: Scenario) => (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : PAGE) + (s.week ? '#week=' + s.week : '#scenario=' + pack(s));
 
 // ---- the collection ----
 const KEY = 'hi.scenarios';
@@ -91,6 +94,7 @@ const money = (v: number) => { const n = Math.round(v * factor()).toLocaleString
 const label = (k: number[]) => { const f = FIRST.get(k[0]); return f ? L(f[1], f[2]) : String(k[0]); };
 export const goals = (s: Scenario) => {
   const g = s.goal, l: string[] = [];
+  if (s.score) l.push(s.score === 'worth' ? L('the most valuable company', 'das wertvollste Unternehmen') : L('the most guests', 'die meisten Urlauber'));
   if (g.worth) l.push(L(`company worth ${money(g.worth)}`, `Unternehmen ${money(g.worth)} wert`));
   if (g.guests) l.push(L(`${g.guests} guests a month`, `${g.guests} Urlauber im Monat`));
   if (g.rivals) l.push(L('all rivals bankrupt', 'alle Konkurrenten pleite'));
@@ -107,6 +111,8 @@ export function initScenarios(c: Ctx) {
   pick.onchange = async () => { for (const f of pick.files || []) try { add(clean(JSON.parse(await f.text()))); } catch { note = L(`“${f.name}” is not a scenario.`, `„${f.name}“ ist kein Szenario.`); } pick.value = ''; renderScenarios(); };
   $('scnNew').onclick = () => { note = ''; editing = clean({ name: L('My scenario', 'Mein Szenario'), island: { seed: randomSeed() }, years: 10, goal: { guests: 500 } }); renderScenarios(); };
   const fromLink = () => {
+    const w = /[#&]week=([\d-]+)/.exec(location.hash);
+    if (w) { history.replaceState(null, '', location.pathname + location.search); week = validWeek(w[1]); ($('scnCard') as HTMLDetailsElement).open = true; renderScenarios(); $('scnCard').scrollIntoView({ block: 'start' }); return; }
     const m = /[#&]scenario=([\w-]+)/.exec(location.hash); if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
     try { const s = unpack(m[1]); add(s); note = L(`“${s.name}” was added from the link.`, `„${s.name}“ wurde aus dem Link übernommen.`); } catch { note = L('The scenario in the link could not be read.', 'Das Szenario im Link ist nicht lesbar.'); }
@@ -121,9 +127,31 @@ export function renderScenarios() {
   $('scnCount').textContent = String(mine.length + SAMPLES.length); $('scnBar').hidden = !!editing;
   const st = $('scnStatus'); st.hidden = !note; st.textContent = note;
   if (editing) { box.append(editor(editing)); return; }
-  for (const s of mine) box.append(row(s, true));
+  box.append(weekRow(), luckyRow()); for (const s of mine) box.append(row(s, true));
   for (const [o, de] of SAMPLES) box.append(row(clean(ctx.de() ? { ...o, ...de } : o), false));
 }
+// the challenge of the week, with the best result played on this device (written by the mod when the time is up)
+let week: string | null = null, island: any = null;
+const button = (t: string, fn: (b: HTMLButtonElement) => void, cls = 'btn small ghost') => { const b = el('button', { className: cls, textContent: t }); b.onclick = () => fn(b); return b; };
+const playBtn = (s: Scenario) => { const b = button(L('Play', 'Spielen') + ' ▸', () => ctx.play(s), 'btn small primary'); b.disabled = !ctx.canPlay(); return b; };
+const SHAPES: [string, string][] = [['Atoll', 'Atoll'], ['Group of islands', 'Inselgruppe'], ['One large island', 'Eine große Insel']];
+const about = (s: Scenario) => [L(...SHAPES[s.island.type]), s.rivals === 1 ? L('1 rival', '1 Konkurrent') : s.rivals ? L(`${s.rivals} rivals`, `${s.rivals} Konkurrenten`) : L('no rivals', 'keine Konkurrenz'), money(s.money)].join(' · ');
+function weekRow() {
+  const now = weekOf(new Date()), w = (week = validWeek(week || now) || now), s = clean(weekly(w, ctx.de())), d = monday(w), day = (x: Date) => x.toLocaleDateString(ctx.de() ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  let best: any = null; try { best = JSON.parse(localStorage.getItem('hi.results') || '{}')[s.id]; } catch { /* */ }
+  const go = (n: number) => () => { week = shiftWeek(w, n); renderScenarios(); }, prev = button('‹', go(-1)), next = button('›', go(1)); prev.title = L('Week before', 'Woche davor'); next.title = L('Week after', 'Woche danach'); prev.disabled = !validWeek(shiftWeek(w, -1)); next.disabled = w >= now;
+  return el('div', { className: 'mod scn week' }, el('div', { className: 'mod-head' }, el('div', { className: 'meta' },
+    el('b', { textContent: L('Challenge of the week', 'Aufgabe der Woche') }), el('span', { className: 'tagpill', textContent: `${day(d)} – ${day(new Date(d.getTime() + 6 * 864e5))}` }),
+    el('div', { className: 'desc', textContent: `${s.text} ${about(s)}.` }), el('div', { className: 'desc', textContent: L('Everyone gets the same island and start. Compare your results.', 'Alle bekommen die gleiche Insel und den gleichen Anfang. Vergleicht eure Ergebnisse.') }),
+    best ? el('div', { className: 'goal', textContent: L('Your best: ', 'Dein bestes Ergebnis: ') + (s.score === 'worth' ? money(best.worth) : L(`${best.guests} guests a month`, `${best.guests} Urlauber im Monat`)) }) : null), playBtn(s)),
+  el('div', { className: 'acts' }, prev, next, copyBtn(L('Copy link', 'Link kopieren'), () => linkTo(s)), best ? copyBtn(L('Copy result', 'Ergebnis kopieren'), () => best.text) : null));
+}
+function luckyRow() {
+  const s = clean(island ||= { ...lucky(ctx.de()), id: newId() }); s.name = L('Random island', 'Zufallsinsel');
+  return el('div', { className: 'mod scn' }, el('div', { className: 'mod-head' }, el('div', { className: 'meta' }, el('b', { textContent: s.name }), el('div', { className: 'desc', textContent: about(s) + '. ' + L('No goal, build as you like.', 'Kein Ziel, baue wie du willst.') })), playBtn(s)),
+    el('div', { className: 'acts' }, button(L('Another one', 'Eine andere'), () => { island = null; renderScenarios(); }), button(L('Change…', 'Anpassen…'), () => { note = ''; editing = s; island = null; renderScenarios(); }), copyBtn(L('Copy link', 'Link kopieren'), () => linkTo(s))));
+}
+const copyBtn = (t: string, get: () => string) => button(t, async (b) => { const l = get(); if (await copy(l)) { b.textContent = L('Copied', 'Kopiert'); setTimeout(() => { b.textContent = t; }, 2500); } else prompt(t, l); });
 function row(s: Scenario, own: boolean) {
   const btn = (t: string, fn: (b: HTMLButtonElement) => void, cls = 'btn small ghost') => { const b = el('button', { className: cls, textContent: t }); b.onclick = () => fn(b); return b; };
   const play = btn(L('Play', 'Spielen') + ' ▸', () => ctx.play(s), 'btn small primary'); play.disabled = !ctx.canPlay();

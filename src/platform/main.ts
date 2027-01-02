@@ -1,5 +1,6 @@
 // UI thread: launcher, disc library (OPFS), renderer (WebGL2), audio, MIDI, input.
 import { renderAchievements } from './achievements';
+import { softKeyboard, touchBar } from './touchbar';
 import { saveInfo, savePicture } from './savepic';
 import { initScenarios, renderScenarios, type Scenario } from './scenarios';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
@@ -775,11 +776,23 @@ async function startGame(scenario?: Scenario) {
   //      two fingers = scroll the island (grab), the game cursor jumps to the finger ----
   const touches = new Map<number, { x: number; y: number }>();
   let tp: { id: number; x0: number; y0: number; gx: number; gy: number; mode: 'pending' | 'drag' | 'done'; timer: number } | null = null;
-  let two: { ax: number; ay: number } | null = null;
+  let two: { ax: number; ay: number; x0: number; y0: number; d0: number; mode: '' | 'grab' | 'keys' | 'pinch' } | null = null;
+  const spread = () => { const [a, b] = [...touches.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   const centroid = () => { let x = 0, y = 0; for (const t of touches.values()) { x += t.x; y += t.y; } return [x / touches.size, y / touches.size]; };
   const tap = (vk: number) => { pushEv(EVT.keydown, 0, 0, 0, vk, 0); pushEv(EVT.keyup, 0, 0, 0, vk, 0); };
+  let bar: HTMLElement | null = null;
+  const showBar = () => {
+    const has = (id: string) => mods.some((m) => m.manifest.id === id), press = (code: string, key: string, ctrlKey = false) => () => { for (const k of ['keydown', 'keyup']) onKey(new KeyboardEvent(k, { code, key, ctrlKey })); };
+    // a character typed on the device's keyboard goes to the game as it would from a real one
+    const keys = softKeyboard(game, (c) => { const ch = c === 'Enter' ? 13 : c === 'Backspace' ? 8 : c.charCodeAt(0); if (ch > 255) return; const vk = ch < 32 ? ch : /[a-z0-9 ]/i.test(c) ? c.toUpperCase().charCodeAt(0) : 0xe7; pushEv(EVT.keydown, 0, 0, 0, vk, ch); pushEv(EVT.keyup, 0, 0, 0, vk, 0); });
+    bar = touchBar(game, [
+      has('zoom') && { icon: 'island', label: t('tbIsland'), press: press('Tab', 'Tab') }, has('undo') && { icon: 'undo', label: t('tbUndo'), press: press('KeyZ', 'z', true) },
+      has('advisor') && { icon: 'advisor', label: t('tbAdvisor'), press: press('KeyL', 'l') }, has('rivals') && { icon: 'stats', label: t('tbStats'), press: press('F8', 'F8') },
+      !!scenario && { icon: 'goals', label: t('tbGoals'), press: press('KeyT', 't') }, { icon: 'keyboard', label: t('tbKeys'), press: keys }, { icon: 'menu', label: t('tbMenu'), press: () => openDrawer(audio) },
+    ].filter((b): b is { icon: string; label: string; press: () => void } => !!b), t('tbMore'));
+  };
   const onTouch = (e: PointerEvent, type: 'down' | 'move' | 'up') => {
-    e.preventDefault();
+    e.preventDefault(); if (!bar) showBar();
     if (type === 'down') { canvas.setPointerCapture?.(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
     else if (type === 'move') { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
     else touches.delete(e.pointerId);
@@ -788,14 +801,26 @@ async function startGame(scenario?: Scenario) {
     }
     if (type === 'down' && touches.size === 2) {           // second finger: cancel the pending tap, start scrolling
       if (tp) { clearTimeout(tp.timer); if (tp.mode === 'drag') pushEv(EVT.mouseup, mx, my, 0); tp.mode = 'done'; }
-      const [cx, cy] = centroid(); const [gx, gy] = renderer.toGame(cx, cy); two = { ax: gx, ay: gy }; return;
+      const [cx, cy] = centroid(); const [gx, gy] = renderer.toGame(cx, cy); two = { ax: gx, ay: gy, x0: cx, y0: cy, d0: spread(), mode: '' }; return;
     }
     if (two) {
       if (touches.size >= 2 && type === 'move') {
         const [cx, cy] = centroid(); const [gx, gy] = renderer.toGame(cx, cy);
+        // what moves first decides: the distance between the fingers (zoom) or both together (scroll)
+        if (!two.mode) {
+          const d = spread(); if (Math.abs(d - two.d0) > 36 && Math.abs(d - two.d0) > Math.hypot(cx - two.x0, cy - two.y0)) two.mode = 'pinch';
+          else if (Math.hypot(cx - two.x0, cy - two.y0) > 12) two.mode = mouseHook('down', two.ax, two.ay, 2) ? 'grab' : 'keys';     // the same as dragging with the right button, if a mod does that
+        }
+        if (two.mode === 'pinch') {
+          const f = spread() / (two.d0 || 1), s = f > 1.3 ? -1 : f < 1 / 1.3 ? 1 : 0; if (!s) return; two.d0 = spread();
+          [mx, my] = [gx, gy]; pushEv(EVT.mousemove, mx, my); for (const h of wheelHooks) { try { if (h(s, 0, false, true)) break; } catch (err) { console.error(err); } } return;
+        }
+        if (two.mode === 'grab') { mx = gx; my = gy; mouseHook('move', gx, gy, 2); return; }
+        if (two.mode !== 'keys') return;
         while (gx - two.ax >= 64) { tap(37); two.ax += 64; } while (two.ax - gx >= 64) { tap(39); two.ax -= 64; }
         while (gy - two.ay >= 32) { tap(38); two.ay += 32; } while (two.ay - gy >= 32) { tap(40); two.ay -= 32; }
       }
+      if (type === 'up' && two.mode === 'grab') { mouseHook('up', mx, my, 2); two.mode = 'keys'; }
       if (touches.size === 0) { two = null; tp = null; }
       return;
     }
@@ -899,7 +924,7 @@ async function startGame(scenario?: Scenario) {
     window.removeEventListener('blur', bgCheck); window.removeEventListener('focus', bgCheck); document.removeEventListener('visibilitychange', bgCheck); clearInterval(bgTimer); pausedNote.remove();
     worker.terminate(); audio.stopAll(); void audio.ctx.close();
     canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
-    canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('wheel', onWheel); timers.forEach((x) => clearInterval(x)); game.querySelectorAll('.mod-overlay').forEach((d) => d.remove());
+    canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('wheel', onWheel); timers.forEach((x) => clearInterval(x)); game.querySelectorAll('.mod-overlay, .touchbar, .softkeys').forEach((d) => d.remove());
     window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
     Promise.all(persistQueue).finally(() => backToLauncher());
   };
@@ -966,6 +991,7 @@ function bindModSettings() {
 }
 // a window for a mod's page script (api.window): looks like the game's windows (purple title bar with
 // yellow capitals, a close box on the left, wood-brown body) and is moved by its title bar
+let front = 10;      // the window used last is in front of the others
 function gameWindow(game: HTMLElement, id: string, o: { title: string; width?: number; side?: 'left' | 'right'; onClose?: () => void }) {
   const layer = document.createElement('div'); layer.className = 'mod-overlay'; game.appendChild(layer);
   const win = document.createElement('div'); win.className = 'hi-win'; win.hidden = true; win.style.width = (o.width || 340) + 'px';
@@ -974,7 +1000,7 @@ function gameWindow(game: HTMLElement, id: string, o: { title: string; width?: n
   const ttl = document.createElement('span'); ttl.textContent = o.title;
   const body = document.createElement('div'); body.className = 'body';
   cap.append(x, ttl); win.append(cap, body); layer.appendChild(win);
-  const key = 'hi.win.' + id;
+  const key = 'hi.win.' + id, raise = () => { layer.style.zIndex = String(++front); }; win.addEventListener('pointerdown', raise, true);
   let pos: { x: number; y: number } | null = null;
   try { pos = JSON.parse(localStorage.getItem(key) || 'null'); } catch { pos = null; }
   const place = () => {
@@ -986,7 +1012,7 @@ function gameWindow(game: HTMLElement, id: string, o: { title: string; width?: n
   const api = {
     body, el: win,
     get shown() { return !win.hidden; },
-    show: () => { win.hidden = false; place(); },
+    show: () => { win.hidden = false; raise(); place(); },
     hide: () => { win.hidden = true; },
     toggle: () => { if (win.hidden) api.show(); else api.hide(); return !win.hidden; },
     title: (s: string) => { ttl.textContent = s; },

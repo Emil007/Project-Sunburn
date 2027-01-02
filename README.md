@@ -19,6 +19,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/scenarios.png" alt="The scenario editor, and a scenario with its goal window in the game" width="100%"><br><em>Scenario editor: your own islands, goals and events, shared as a link</em></p>
 
+<p align="center"><img src="docs/screenshots/phone.png" alt="On a phone: the challenge of the week on the start page, and the game with the buttons for touch screens" width="100%"><br><em>On a phone: the challenge of the week, and the game with buttons for touch screens</em></p>
+
 <p align="center"><img src="docs/screenshots/advisor.png" alt="The island advisor explaining a hotel, with the island coloured by location" width="100%"><br><em>Island advisor: why a building is full or empty, and where the good places are (blue)</em></p>
 
 <p align="center"><img src="docs/screenshots/statistics.png" alt="The statistics window with the chart of all players, and the list of saved games with island pictures" width="100%"><br><em>Statistics for all players (F8), and the saved games with a picture of each island</em></p>
@@ -104,7 +106,9 @@ On the Steam Deck, add the AppImage to Steam as a non-Steam game. With the **Gam
 The web version runs in Chrome, Edge and Firefox, and in Safari 17+. On phones and tablets it can be
 installed: **Install app** at the bottom of the launcher (Chrome/Edge/Android), or Share → **Add to Home
 Screen** (Safari). After the first start it works offline. Touch controls: tap = click, hold = right
-click, drag = drag, two fingers = scroll the island, three-finger tap = menu.
+click, drag = drag, two fingers = scroll the island, pinch = zoom, three-finger tap = menu. Buttons at the right
+edge do what otherwise needs a keyboard: whole island, undo, island advisor, statistics, goals, the device's own
+keyboard (to name a saved game) and the menu. They fold away with **…**.
 
 To host it yourself, any static web server works, because `coi.js` provides the cross-origin isolation
 the emulator needs (`npm run serve` for a local test). The official build is at https://emil007.github.io/Project-Sunburn/.
@@ -174,6 +178,16 @@ Under **Scenarios** on the start page you make your own games and play other peo
 the `#` is not sent to the server. **Save as file** makes a small `.json` file. Neither contains anything from
 the disc. In the game, **T** shows the goals and how far you are. Saved games remember their scenario, and you
 win or lose with the game's own films and results. Achievements are off while you play one.
+
+### Challenge of the week and random islands
+At the top of the same list:
+
+* **Challenge of the week**: a new one every Monday, with its own island and rules. Everyone who plays it gets the
+  same island, money and rivals. After five years the company value (every third week the guests a month) counts.
+  Your best result stays on the start page, and **Copy result** gives you a text with a link for comparing with
+  others. There is no server and no ranking list; the challenge is worked out from the week's number. The arrows go back to earlier weeks.
+  Results with cheats don't count.
+* **Random island**: a new island with a random shape and number of rivals, no goal. **Change…** opens it in the editor.
 
 ## Original bugs that are fixed
 

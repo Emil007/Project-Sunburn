@@ -116,7 +116,7 @@ function press() {
     m.w16(d, DS.type, isle.type); m.w16(d, DS.hills, isle.hills); m.w16(d, DS.land, isle.land); m.w16(d, DS.rivers, isle.rivers);
     const c = m.lin(A.seed.sel, A.seed.off), put = (o, v) => { m.u8[c + o] = v & 255; m.u8[c + o + 1] = (v >> 8) & 255; }; m.u8[c] = 0x90; m.u8[c + 1] = 0x90; put(6, isle.seed & 0xffff); put(12, isle.seed >>> 16);
   }
-  api.call(A.press.sel, A.press.off, [[0, 4]]); api.log(`starting "${S.name}"`);
+  api.shared.cheated = false; api.call(A.press.sel, A.press.off, [[0, 4]]); api.log(`starting "${S.name}"`);
 }
 function setUp() {
   const m = M(), d = ds(), c = m.lin(A.seed.sel, A.seed.off); m.u8[c] = 0xeb; m.u8[c + 1] = 0x0c;
@@ -129,6 +129,16 @@ function setUp() {
   if (S.unlocks === 'all') for (const k of LATER) if (!ban.has(k)) api.call(A.unlock.sel, A.unlock.off, [[k, 2], [0, 2]]);
   for (const k of ban) api.call(A.remove.sel, A.remove.off, [[k, 2], [((menu.sel << 16) | menu.off) >>> 0, 4]]);
   done = {}; run(); api.log('set up');
+  // the game starts in the middle of the map, which is open sea on many islands: show the nearest land instead
+  if (!S.map) showLand();
+}
+function showLand() {
+  const g = ptr(A.buildings - 4), a = M().lin(g.sel, g.off), u8 = M().u8, green = (x, y) => x > 0 && y > 0 && x < 250 && y < 250 && u8[a + x * 251 + y] === 1; let best = -1e9, at = null;
+  for (let x = 20; x < 232; x += 5) for (let y = 20; y < 232; y += 5) {
+    let n = 0; for (let i = -12; i <= 12; i += 4) for (let j = -12; j <= 12; j += 4) if (green(x + i, y + j)) n++;
+    const v = n - Math.hypot(x - 125, y - 125) * 0.2; if (n && v > best) { best = v; at = [x, y]; }
+  }
+  if (at) api.shared.showSquare?.(...at);
 }
 const LATER = [17, 18, 38, 39, 55, 56, 66, 67, 68, 62, 69, 70, 44, 46, 48, 50, 100, 104];
 // from now on the scenario counts: the game looks every month whether it is over, not only in January
@@ -144,7 +154,7 @@ function stop() {
 }
 
 // ---- goals ----
-let lastDay = -1;
+let lastDay = -1, score = null;
 function check() {
   const m = M(), d = ds(), g = S.goal || {}, day = today(), list = [], add = (id, have, want, extra) => list.push({ id, have, want, ok: have >= want, ...extra });
   if (g.worth) add('worth', api.call(A.worth.sel, A.worth.off, [[1, 2]]) | 0, g.worth);
@@ -159,19 +169,24 @@ function check() {
   }
   const end = S.years ? dayOf(S.years + 1, 1) : 0, over = !!end && day >= end; met = list.length ? list.every((x) => x.ok) : over;
   // without any other goal, reaching the end of the time (and not going bankrupt) is the goal
+  if (S.score) {
+    const f = ptr(A.finance); score = { worth: api.call(A.worth.sel, A.worth.off, [[1, 2]]) | 0, guests: Math.floor((api.call(A.guests.sel, A.guests.off, [[1, 2], [((f.sel << 16) | f.off) >>> 0, 4]]) | 0) / 12), reputation: m.r8(p.sel, p.off + 0x30) };
+    if (api.shared.cheated) done.cheated = true;
+    if (over && !done.result) { done.result = 1; api.toUI({ result: { ...score, cheated: !!done.cheated } }); api.log(`result: worth ${score.worth}, guests ${score.guests}`); }
+  }
   flag(2, met ? 2056 : 0); late = over && !met; flag(4, late ? 1 : 0);
   for (const [i, e] of (S.events || []).entries()) {
     if (done[i] || (e.type !== 'money' && e.type !== 'news') || day < dayOf(e.year, e.month)) continue; done[i] = 1;
     if (e.type === 'money') w32(d, A.money + 4, r32(d, A.money + 4) + e.amount);
     api.toUI({ event: { type: e.type, amount: e.amount, text: e.text } });
   }
-  progress = { list, end, day, won: !!m.r8(d, DS.won) };
+  progress = { list, score: S.score ? score : null, end, day, won: !!m.r8(d, DS.won) };
 }
 // how many squares a building takes
 function area(k) { const t = ptr(A.sizes), o = t.off + k * 16; return Math.max(1, M().r16(t.sel, o + 6) * M().r16(t.sel, o + 8)); }
 let sent = '';
 function tell(first) {
-  const s = JSON.stringify({ scenario: { name: S.name, text: S.text, years: S.years, year: S.year }, progress });
+  const s = JSON.stringify({ scenario: { name: S.name, text: S.text, id: S.id, score: S.score, week: S.week, years: S.years, year: S.year }, progress });
   if (first || s !== sent) { sent = s; api.toUI({ ...JSON.parse(s), first: !!first }); }
 }
 
