@@ -1,3 +1,13 @@
-{ "id": "cheats", "name": "Cheat menu", "name_de": "Cheat-Menü", "version": "1.0", "author": "Project Sunburn", "category": "Gameplay",
-  "hidden": true, "script": "script.js", "ui": "ui.js",
-  "description": "The F9 cheat menu. Part of the game, not listed with the mods.", "description_de": "Das Cheat-Menü auf F9. Teil des Spiels, nicht in der Modliste." }
+{
+ "id": "cheats",
+ "name": "Cheat menu",
+ "name_de": "Cheat-Menü",
+ "version": "1.0",
+ "author": "Project Sunburn",
+ "category": "Gameplay",
+ "script": "script.js",
+ "ui": "ui.js",
+ "description": "F9 opens the cheat menu: money, buildings, time, disasters and more. Nothing changes until you use it.",
+ "description_de": "F9 öffnet das Cheat-Menü: Geld, Gebäude, Zeit, Katastrophen und mehr. Es ändert nichts, solange du es nicht benutzt.",
+ "recommended": true
+}

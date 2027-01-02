@@ -1,3 +1,13 @@
-{ "id": "scenarios", "name": "Scenarios", "name_de": "Szenarien", "version": "1.0", "author": "Project Sunburn", "category": "Gameplay",
-  "hidden": true, "script": "script.js", "ui": "ui.js",
-  "description": "Plays the scenarios made in the launcher's scenario editor.", "description_de": "Spielt die Szenarien aus dem Szenario-Editor der Startseite." }
+{
+ "id": "scenarios",
+ "name": "Scenarios",
+ "name_de": "Szenarien",
+ "version": "1.0",
+ "author": "Project Sunburn",
+ "category": "Gameplay",
+ "script": "script.js",
+ "ui": "ui.js",
+ "description": "Your own islands, goals and events, the challenge of the week and random islands: the card Scenarios on this page. T shows the goals in the game. Also adds the date and your money to saved games, for the list on this page.",
+ "description_de": "Eigene Inseln, Ziele und Ereignisse, die Aufgabe der Woche und Zufallsinseln: die Karte „Szenarien“ auf dieser Seite. T zeigt im Spiel die Ziele. Schreibt außerdem Datum und Geld in die Spielstände, für die Liste auf dieser Seite.",
+ "recommended": true
+}

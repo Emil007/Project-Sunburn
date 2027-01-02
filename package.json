@@ -1,12 +1,13 @@
 {
   "name": "project-sunburn",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "description": "Project Sunburn: Holiday Island (1996) for modern systems. Win16 runtime, launcher and mods. Bring your own CD.",
   "scripts": {
     "build": "node build.mjs",
     "build:min": "node build.mjs --min",
     "typecheck": "tsc --noEmit -p .",
     "harness": "esbuild src/test/harness.ts --bundle --platform=node --outfile=build/harness.js --log-level=warning",
+    "test": "esbuild src/test/mods.test.ts --bundle --platform=node --format=esm --outfile=build/mods.test.mjs --log-level=warning && node build/mods.test.mjs",
     "serve": "node tools/serve.mjs",
     "desktop:prepare": "node build.mjs --min && node tools/prepare-desktop.mjs"
   },

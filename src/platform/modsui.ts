@@ -28,8 +28,8 @@ export function renderMods(c?: Ctx) {
     const dir = $('modDir') as HTMLInputElement; dir.onchange = () => { if (dir.files?.length) void inst([...dir.files]); dir.value = ''; };
   }
   // preset highlight
-  const rec = [...catalogue.values()].filter((e) => e.manifest.recommended && !e.manifest.hidden && !e.manifest.setting).map((e) => e.manifest.id).sort().join();
-  const on = Object.keys(modState.enabled).filter((k) => modState.enabled[k] && catalogue.has(k) && !catalogue.get(k)!.manifest.hidden && !catalogue.get(k)!.manifest.setting).sort().join();
+  const rec = [...catalogue.values()].filter((e) => e.manifest.recommended).map((e) => e.manifest.id).sort().join();
+  const on = Object.keys(modState.enabled).filter((k) => modState.enabled[k] && catalogue.has(k)).sort().join();
   $('modPresets').querySelectorAll('button').forEach((b) => b.classList.toggle('on', ((b as HTMLElement).dataset.p === 'original' && !on) || ((b as HTMLElement).dataset.p === 'recommended' && on === rec)));
   $('modsCount').textContent = String(enabledMods(lang).filter((e) => !e.manifest.hidden && !e.manifest.setting).length);
 

@@ -2,6 +2,8 @@
 // (web/mods/scenarios). A scenario holds only settings; the island comes from the game itself, either made anew
 // from a number (the same number gives the same island everywhere) or one of the maps on the player's CD.
 import { deflateSync, inflateSync } from 'fflate';
+import { modState, setEnabled } from './mods';
+import { renderMods } from './modsui';
 import { lucky, monday, shiftWeek, validWeek, weekly, weekOf } from './challenge';
 
 export interface ScenarioEvent { type: 'storm' | 'quake' | 'oil' | 'money' | 'news'; year: number; month: number; amount?: number; text?: string }
@@ -110,7 +112,12 @@ export function initScenarios(c: Ctx) {
   const pick = $('scnPick') as HTMLInputElement;
   pick.onchange = async () => { for (const f of pick.files || []) try { add(clean(JSON.parse(await f.text()))); } catch { note = L(`“${f.name}” is not a scenario.`, `„${f.name}“ ist kein Szenario.`); } pick.value = ''; renderScenarios(); };
   $('scnNew').onclick = () => { note = ''; editing = clean({ name: L('My scenario', 'Mein Szenario'), island: { seed: randomSeed() }, years: 10, goal: { guests: 500 } }); renderScenarios(); };
-  const fromLink = () => {
+  const fromLink = async () => {
+    if (!/[#&](week|scenario)=/.test(location.hash)) return;
+    if (!modState.enabled.scenarios) {
+      if (!await ctx!.ask(L('Scenarios', 'Szenarien'), L('This link needs the mod “Scenarios”, which is switched off. Switch it on?', 'Dieser Link braucht den Mod „Szenarien“, der ausgeschaltet ist. Einschalten?'))) return;
+      setEnabled('scenarios', true); renderMods();
+    }
     const w = /[#&]week=([\d-]+)/.exec(location.hash);
     if (w) { history.replaceState(null, '', location.pathname + location.search); week = validWeek(w[1]); ($('scnCard') as HTMLDetailsElement).open = true; renderScenarios(); $('scnCard').scrollIntoView({ block: 'start' }); return; }
     const m = /[#&]scenario=([\w-]+)/.exec(location.hash); if (!m) return;
@@ -118,12 +125,12 @@ export function initScenarios(c: Ctx) {
     try { const s = unpack(m[1]); add(s); note = L(`“${s.name}” was added from the link.`, `„${s.name}“ wurde aus dem Link übernommen.`); } catch { note = L('The scenario in the link could not be read.', 'Das Szenario im Link ist nicht lesbar.'); }
     ($('scnCard') as HTMLDetailsElement).open = true; renderScenarios(); $('scnCard').scrollIntoView({ block: 'start' });
   };
-  window.addEventListener('hashchange', fromLink); fromLink();
+  window.addEventListener('hashchange', () => void fromLink()); void fromLink();
 }
 function add(s: Scenario) { const l = load().filter((x) => x.id !== s.id); l.unshift(s); store(l); note = L(`“${s.name}” was added.`, `„${s.name}“ wurde hinzugefügt.`); }
 
 export function renderScenarios() {
-  if (!ctx) return; const mine = load(), box = $('scnList'); box.replaceChildren();
+  if (!ctx) return; $('scnCard').hidden = !modState.enabled.scenarios; const mine = load(), box = $('scnList'); box.replaceChildren();
   $('scnCount').textContent = String(mine.length + SAMPLES.length); $('scnBar').hidden = !!editing;
   const st = $('scnStatus'); st.hidden = !note; st.textContent = note;
   if (editing) { box.append(editor(editing)); return; }

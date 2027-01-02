@@ -5,14 +5,14 @@ import { get as fetchAny } from './download';
 import type { ActiveMod, ModDownload, ModManifest, ModSetting } from '../mods/types';
 
 export interface ModEntry { manifest: ModManifest; builtin: boolean; }
-interface ModState { initialized: boolean; enabled: Record<string, boolean>; settings: Record<string, Record<string, any>>; seen?: string[]; }
+interface ModState { initialized: boolean; enabled: Record<string, boolean>; settings: Record<string, Record<string, any>>; seen?: string[]; rev?: number; }
 
 const KEY = 'hi.mods';
 export const modState: ModState = (() => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.enabled) return { initialized: true, settings: {}, ...s }; } catch { /* */ }
   return { initialized: false, enabled: {}, settings: {} };
 })();
-export const saveModState = () => { try { localStorage.setItem(KEY, JSON.stringify(modState)); } catch { /* */ } };
+export const saveModState = () => { try { localStorage.setItem(KEY, JSON.stringify(modState)); } catch { /* */ } window.dispatchEvent(new Event('hi-mods')); };
 
 export const catalogue = new Map<string, ModEntry>();
 
@@ -51,20 +51,26 @@ export async function loadCatalogue() {
       } catch (e) { console.warn('bad mod', id, e); }
     }
   }
-  migrate();
+  const anyOn = anyModOn(); migrate();
   if (!modState.initialized) { applyPreset('recommended'); modState.initialized = true; }
   else {
     // recommended mods that arrived with an update are switched on once (unless the player chose "Original")
-    const anyOn = Object.values(modState.enabled).some(Boolean);
     for (const [id, e] of catalogue) if (e.builtin && e.manifest.recommended && !(modState.seen || []).includes(id) && !(id in modState.enabled) && anyOn) modState.enabled[id] = true;
   }
-  modState.seen = [...catalogue.keys()];
+  modState.seen = [...catalogue.keys()]; modState.rev = 2;
   saveModState();
 }
+
+const anyModOn = () => [...catalogue].some(([id, e]) => modState.enabled[id] && !e.manifest.setting);
 
 // mods that were merged or moved: keep the player's choice
 function migrate() {
   const en = modState.enabled; let changed = false;
+  // the cheat menu and the scenarios were always on before they became mods of their own (1.18.1)
+  if (modState.initialized && (modState.rev || 1) < 2) {
+    const on = anyModOn(); let own = false; try { own = JSON.parse(localStorage.getItem('hi.scenarios') || '[]').length > 0; } catch { /* */ }
+    en.cheats ??= on; en.scenarios ??= on || own;
+  }
   // cheats moved from mods to the F9 cheat menu
   for (const old of ['cheat-without-penalty', 'unlock-buildings']) if (old in en) { delete en[old]; delete modState.settings[old]; changed = true; }
   const styles: Record<string, string> = { 'filter-sharp': 'sharp', 'filter-smooth': 'smooth', 'filter-edge': 'edge', 'filter-crt': 'crt' };
@@ -80,13 +86,9 @@ function migrate() {
 }
 
 export function applyPreset(p: 'original' | 'recommended') {
-  // the presets are about the mods; settings-type mods (filter, film colours, fixes) keep their state,
-  // except on the very first start, when the recommended ones are switched on
-  const first = !modState.initialized; const keep: Record<string, boolean> = {};
-  for (const [id, e] of catalogue) if (e.manifest.setting && id in modState.enabled) keep[id] = modState.enabled[id];
+  // "Original" means every mod, also those under Settings (filter, film colours, fixes)
   modState.enabled = {};
-  for (const [id, e] of catalogue) if (e.manifest.recommended && !e.manifest.hidden && (p === 'recommended' || (e.manifest.setting && first))) modState.enabled[id] = true;
-  Object.assign(modState.enabled, keep);
+  if (p === 'recommended') for (const [id, e] of catalogue) if (e.manifest.recommended) modState.enabled[id] = true;
   saveModState();
 }
 
@@ -142,9 +144,13 @@ export async function downloadPack(id: string, d: ModDownload, progress: (bytes:
 }
 
 const isLangOk = (m: ModManifest, lang: string) => !m.languages || !m.languages.length || m.languages.includes(lang === 'dx' ? 'de' : lang as any);
-export const enabledMods = (lang: string) => [...catalogue.values()]
-  .filter((e) => (modState.enabled[e.manifest.id] || (e.builtin && e.manifest.hidden)) && isLangOk(e.manifest, lang))
-  .sort((a, b) => (a.manifest.priority ?? 0) - (b.manifest.priority ?? 0));
+/** the mods of the next game: what is switched on, and the hidden helpers those mods ask for. Nothing on = an empty list. */
+export function enabledMods(lang: string): ModEntry[] {
+  const on = new Map<string, ModEntry>();
+  const add = (id: string) => { const e = catalogue.get(id); if (!e || on.has(id) || !isLangOk(e.manifest, lang)) return; on.set(id, e); for (const r of e.manifest.requires || []) add(r); };
+  for (const [id, e] of catalogue) if (modState.enabled[id] && !e.manifest.hidden) add(id);
+  return [...on.values()].sort((a, b) => (a.manifest.priority ?? 0) - (b.manifest.priority ?? 0) || (a.manifest.id < b.manifest.id ? -1 : 1));
+}
 export { isLangOk };
 
 /** Everything a game session needs from the enabled mods. */

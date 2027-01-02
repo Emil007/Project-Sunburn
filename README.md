@@ -108,7 +108,7 @@ On the Steam Deck, add the AppImage to Steam as a non-Steam game. With the **Gam
 The web version runs in Chrome, Edge and Firefox, and in Safari 17+. On phones and tablets it can be
 installed: **Install app** at the bottom of the launcher (Chrome/Edge/Android), or Share → **Add to Home
 Screen** (Safari). After the first start it works offline. Touch controls: tap = click, hold = right
-click, drag = drag, two fingers = scroll the island, pinch = zoom, three-finger tap = menu. Buttons at the right
+click, drag = drag, two fingers = scroll the island, pinch = zoom (mod *Zoom*), three-finger tap = menu. With the mod *Touch buttons*, buttons at the right
 edge do what otherwise needs a keyboard: whole island, undo, island advisor, statistics, goals, the device's own
 keyboard (to name a saved game) and the menu. They fold away with **…**.
 
@@ -120,7 +120,7 @@ Disc images are imported once into the browser's private storage (OPFS). Nothing
 ### Saves
 **Saves…** next to each disc lists your saved islands with a picture of the island, the date in the game, your
 money, the player and the scenario, to rename, delete or download them one by one. Games saved with version
-1.15 or older show the picture, the player and the day you saved.
+1.15 or older, or without the mod *Scenarios*, show the picture, the player and the day you saved.
 
 Savegames (`MAPS\*.MAP`), high scores and other files the game writes are kept per language in private
 storage and restored on the next start. **Export saves** / **Import saves** next to each disc in the
@@ -130,7 +130,7 @@ the desktop app, between devices, and to or from the original game's `MAPS` fold
 
 ### Controls & options
 * **F11**: fullscreen. **F10**: menu (scaling, aspect, volumes, video quality, fullscreen, quit to launcher).
-* **F9**: cheat menu (see [Cheats](#cheats)).
+* **F9**: cheat menu (mod *Cheat menu*, see [Cheats](#cheats)).
 * The picture is never scaled down: game pixels are shown 1:1 (or 2×, 3× … when there is room, and
   on high‑DPI screens). A smaller window shows less of the screen instead of a smaller, blurry
   picture, and game windows that would end up outside are moved back into view. "Fit to window"
@@ -144,7 +144,7 @@ the desktop app, between devices, and to or from the original game's `MAPS` fold
 * Game windows can be dragged by their title bar, as in the original.
 
 ### Cheats
-**F9** in a running game opens the cheat menu. It changes the game through the game's own data and
+**F9** in a running game opens the cheat menu (mod *Cheat menu*, on by default). It changes the game through the game's own data and
 routines, so everything that follows (news, auctions, bankruptcies) happens by the game's rules:
 
 | Cheat | What it does |
@@ -234,12 +234,19 @@ The desktop app takes the same options on the command line (for shortcuts and ot
 
 ## Original game + mods
 Without mods the port shows the game as it was in 1996: 640×480, 256 colours, pixels scaled with plain
-nearest‑neighbour. Every improvement is a **mod** you switch on in the launcher (**Mods**); the screen filter (sharp, smooth, Scale4x, CRT), true-colour films and the fixes for mistakes of the original release are under **Settings**. The
-**Recommended** preset is on by default and **Original** turns everything off. Mods take effect at the
-next start.
+nearest‑neighbour. Every change to the game is a **mod** you switch on in the launcher (**Mods**); the screen filter
+(sharp, smooth, Scale4x, CRT), true-colour films and the fixes for mistakes of the original release are mods, too, and
+are switched under **Settings**. The **Recommended** preset is on by default. **Original** turns everything off, also the
+ones under Settings: then no mod code is loaded at all and saved games are exactly what the game writes. An automatic
+test (`npm test`) checks that for every version. Mods take effect at the next start.
+
+What stays is the player around the game: fullscreen, scaling, volumes, the F10 menu and basic touch input.
 
 | Mod | What it does |
 |---|---|
+| Cheat menu *(recommended)* | **F9**, see [Cheats](#cheats). Changes nothing until you use it. |
+| Scenarios *(recommended)* | The [scenario editor](#scenario-editor), the challenge of the week and random islands. Also adds the date and your money to saved games for the list of saves. |
+| Touch buttons *(recommended)* | Buttons at the right edge of touch screens for what otherwise needs a keyboard. |
 | Large island view *(recommended)* | See much more of the island: the map window gets bigger than 640×480 (automatically fitted to your screen, or a fixed size; up to about 4060×2100, enough to fill a 4K screen), and the screen around it leaves room for the finance, map and other windows, so they open next to the island instead of covering it. Every window can be moved by its title bar. Saves stay compatible with the original. |
 | Modern menus *(recommended)* | Drop shadows, fade‑in, optional dimming behind game windows. |
 | Gamepad controls *(recommended)* | Gamepad / Steam Deck controls, see above. |

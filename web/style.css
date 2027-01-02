@@ -178,8 +178,4 @@ footer { text-align: center; margin-top: auto; } footer a { color: var(--muted);
 .dialog:has(.savelist) { max-width: 740px; }
 .scn .btn:disabled { opacity: .35; }
 #game { isolation: isolate; }
-.touchbar { z-index: 100000; position: absolute; right: calc(6px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; max-height: 100%; }
-.touchbar button { width: 42px; height: 42px; padding: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35); background: rgba(10,35,55,.6); color: #fff; touch-action: manipulation; } .touchbar button[hidden] { display: none; }
-@media (max-height: 380px) { .touchbar { gap: 3px; } .touchbar button { width: 36px; height: 36px; padding: 7px; } }
-.softkeys { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; }
 .scn.week { border-color: rgba(246,168,33,.55); }

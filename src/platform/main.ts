@@ -1,6 +1,5 @@
 // UI thread: launcher, disc library (OPFS), renderer (WebGL2), audio, MIDI, input.
 import { renderAchievements } from './achievements';
-import { softKeyboard, touchBar } from './touchbar';
 import { saveInfo, savePicture } from './savepic';
 import { initScenarios, renderScenarios, type Scenario } from './scenarios';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
@@ -752,6 +751,10 @@ async function startGame(scenario?: Scenario) {
       openMenu: () => { if ($('drawer').hidden) openDrawer(audio); else $('drawerClose').click(); },
       toggleFullscreen: () => toggleFullscreen(),
       menuOpen: () => !$('drawer').hidden || !$('modal').hidden,
+      // a key as if pressed on the keyboard (other mods see it first), and a character for a text field of the game
+      press: (code: string, key: string, ctrlKey = false) => { for (const k of ['keydown', 'keyup']) onKey(new KeyboardEvent(k, { code, key, ctrlKey })); },
+      type: (c: string) => { const ch = c === 'Enter' ? 13 : c === 'Backspace' ? 8 : c.charCodeAt(0); if (ch > 255) return; const vk = ch < 32 ? ch : /[a-z0-9 ]/i.test(c) ? c.toUpperCase().charCodeAt(0) : 0xe7; pushEv(EVT.keydown, 0, 0, 0, vk, ch); pushEv(EVT.keyup, 0, 0, 0, vk, 0); },
+      mods: mods.map((x) => x.manifest.id), scenario: !!scenario,
       click: (x: number, y: number, button = 0) => { pushEv(EVT.mousemove, x, y); pushEv(EVT.mousedown, x, y, button); pushEv(EVT.mouseup, x, y, button); pushEv(EVT.mousemove, mx, my); },
       every: (ms: number, fn: () => void) => { timers.push(window.setInterval(() => { try { fn(); } catch (e) { console.error(e); } }, Math.max(16, ms))); },
       mouse: () => ({ x: mx, y: my, inside }),
@@ -780,19 +783,8 @@ async function startGame(scenario?: Scenario) {
   const spread = () => { const [a, b] = [...touches.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   const centroid = () => { let x = 0, y = 0; for (const t of touches.values()) { x += t.x; y += t.y; } return [x / touches.size, y / touches.size]; };
   const tap = (vk: number) => { pushEv(EVT.keydown, 0, 0, 0, vk, 0); pushEv(EVT.keyup, 0, 0, 0, vk, 0); };
-  let bar: HTMLElement | null = null;
-  const showBar = () => {
-    const has = (id: string) => mods.some((m) => m.manifest.id === id), press = (code: string, key: string, ctrlKey = false) => () => { for (const k of ['keydown', 'keyup']) onKey(new KeyboardEvent(k, { code, key, ctrlKey })); };
-    // a character typed on the device's keyboard goes to the game as it would from a real one
-    const keys = softKeyboard(game, (c) => { const ch = c === 'Enter' ? 13 : c === 'Backspace' ? 8 : c.charCodeAt(0); if (ch > 255) return; const vk = ch < 32 ? ch : /[a-z0-9 ]/i.test(c) ? c.toUpperCase().charCodeAt(0) : 0xe7; pushEv(EVT.keydown, 0, 0, 0, vk, ch); pushEv(EVT.keyup, 0, 0, 0, vk, 0); });
-    bar = touchBar(game, [
-      has('zoom') && { icon: 'island', label: t('tbIsland'), press: press('Tab', 'Tab') }, has('undo') && { icon: 'undo', label: t('tbUndo'), press: press('KeyZ', 'z', true) },
-      has('advisor') && { icon: 'advisor', label: t('tbAdvisor'), press: press('KeyL', 'l') }, has('rivals') && { icon: 'stats', label: t('tbStats'), press: press('F8', 'F8') },
-      !!scenario && { icon: 'goals', label: t('tbGoals'), press: press('KeyT', 't') }, { icon: 'keyboard', label: t('tbKeys'), press: keys }, { icon: 'menu', label: t('tbMenu'), press: () => openDrawer(audio) },
-    ].filter((b): b is { icon: string; label: string; press: () => void } => !!b), t('tbMore'));
-  };
   const onTouch = (e: PointerEvent, type: 'down' | 'move' | 'up') => {
-    e.preventDefault(); if (!bar) showBar();
+    e.preventDefault();
     if (type === 'down') { canvas.setPointerCapture?.(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
     else if (type === 'move') { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
     else touches.delete(e.pointerId);
@@ -924,7 +916,7 @@ async function startGame(scenario?: Scenario) {
     window.removeEventListener('blur', bgCheck); window.removeEventListener('focus', bgCheck); document.removeEventListener('visibilitychange', bgCheck); clearInterval(bgTimer); pausedNote.remove();
     worker.terminate(); audio.stopAll(); void audio.ctx.close();
     canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
-    canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('wheel', onWheel); timers.forEach((x) => clearInterval(x)); game.querySelectorAll('.mod-overlay, .touchbar, .softkeys').forEach((d) => d.remove());
+    canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('wheel', onWheel); timers.forEach((x) => clearInterval(x)); game.querySelectorAll('.mod-overlay').forEach((d) => d.remove());
     window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
     Promise.all(persistQueue).finally(() => backToLauncher());
   };
@@ -1064,6 +1056,8 @@ async function main() {
   await loadLibrary(); renderLibrary();
   await loadCatalogue(); bindModSettings(); renderMods({ t, ui: () => settings.ui as 'en' | 'de', lang: () => (settings.lang || 'en') as string, modal: showModal });
   (window as any).__hi = { settings, library, importFiles, startGame, logText };
+  // mods switched on or off: what depends on them on this page follows
+  window.addEventListener('hi-mods', () => { bindModSettings(); void renderAchievements(settings.ui === 'de'); renderScenarios(); });
   initScenarios({ de: () => settings.ui === 'de', lang: () => settings.lang || 'en', canPlay: () => library.has(settings.lang as Lang), play: (s) => void startGame(s), ask: async (title, text) => (await showModal(title, text, 4)) === 6 }); renderScenarios();
   await applyLaunchOptions();
 }

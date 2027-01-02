@@ -1,0 +1,3 @@
+{ "id": "touch", "name": "Touch buttons", "name_de": "Touch-Knöpfe", "version": "1.0", "author": "Project Sunburn", "category": "Interface", "priority": 90, "recommended": true, "ui": "ui.js",
+  "description": "On touch screens, buttons at the right edge for what otherwise needs a keyboard: whole island, undo, island advisor, statistics, goals, the device's own keyboard and the menu. They appear with the first touch.",
+  "description_de": "Auf Touch-Bildschirmen Knöpfe am rechten Rand für alles, was sonst eine Tastatur braucht: ganze Insel, Rückgängig, Inselberater, Statistik, Ziele, die Tastatur des Geräts und das Menü. Sie erscheinen mit der ersten Berührung." }

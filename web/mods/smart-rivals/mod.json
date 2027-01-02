@@ -1,6 +1,41 @@
-{ "id": "smart-rivals", "name": "Smarter rivals", "name_de": "Klügere Konkurrenz", "version": "1.0", "author": "Project Sunburn", "category": "Gameplay", "priority": 65,
-  "description": "In the original, many computer players never build anything, and the others build at random until they are deep in debt. With this mod they look for a good place to start, work out what earns the most before they build, mind their money and run a road where they need one. They get no extra money from it. Off in the challenge of the week, so that everybody has the same rivals.",
-  "description_de": "Im Original bauen viele Computerspieler nie etwas, und die anderen bauen aufs Geratewohl, bis sie tief in Schulden stecken. Mit diesem Mod suchen sie sich einen guten Anfangsort, rechnen vor dem Bauen aus, was am meisten einbringt, achten auf ihr Geld und bauen Straßen, wo sie welche brauchen. Zusätzliches Geld bekommen sie dadurch nicht. In der Aufgabe der Woche ist der Mod aus, damit alle die gleiche Konkurrenz haben.",
-  "script": "script.js",
-  "settings": [{ "key": "level", "type": "select", "label": "Difficulty", "label_de": "Schwierigkeit", "default": "clever",
-    "options": [{ "value": "easy", "label": "Easy: slow, sometimes wrong", "label_de": "Leicht: langsam, irrt sich manchmal" }, { "value": "clever", "label": "Normal", "label_de": "Normal" }, { "value": "tough", "label": "Hard: fast and accurate", "label_de": "Schwer: schnell und genau" }] }] }
+{
+ "id": "smart-rivals",
+ "name": "Smarter rivals",
+ "name_de": "Klügere Konkurrenz",
+ "version": "1.0",
+ "author": "Project Sunburn",
+ "category": "Gameplay",
+ "priority": 65,
+ "description": "In the original, many computer players never build anything, and the others build at random until they are deep in debt. With this mod they look for a good place to start, work out what earns the most before they build, mind their money and run a road where they need one. They get no extra money from it. Off in the challenge of the week, so that everybody has the same rivals.",
+ "description_de": "Im Original bauen viele Computerspieler nie etwas, und die anderen bauen aufs Geratewohl, bis sie tief in Schulden stecken. Mit diesem Mod suchen sie sich einen guten Anfangsort, rechnen vor dem Bauen aus, was am meisten einbringt, achten auf ihr Geld und bauen Straßen, wo sie welche brauchen. Zusätzliches Geld bekommen sie dadurch nicht. In der Aufgabe der Woche ist der Mod aus, damit alle die gleiche Konkurrenz haben.",
+ "script": "script.js",
+ "settings": [
+  {
+   "key": "level",
+   "type": "select",
+   "label": "Difficulty",
+   "label_de": "Schwierigkeit",
+   "default": "clever",
+   "options": [
+    {
+     "value": "easy",
+     "label": "Easy: slow, sometimes wrong",
+     "label_de": "Leicht: langsam, irrt sich manchmal"
+    },
+    {
+     "value": "clever",
+     "label": "Normal",
+     "label_de": "Normal"
+    },
+    {
+     "value": "tough",
+     "label": "Hard: fast and accurate",
+     "label_de": "Schwer: schnell und genau"
+    }
+   ]
+  }
+ ],
+ "requires": [
+  "island-model"
+ ]
+}

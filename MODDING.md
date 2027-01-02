@@ -61,6 +61,8 @@ The built-in mods are in `mods/` in the source tree. They're the best examples.
 | `script`, `ui`, `shader`, `soundfont` | file names inside the package (see below). |
 | `priority` | load order. Higher loads later and wins: last file override, last screen filter, last SoundFont. |
 | `conflicts` | ids of mods that can't run together with this one. Switching one on switches the others off. |
+| `requires` | ids of mods this one needs; they are loaded with it, also if they are switched off. |
+| `hidden` | a helper for other mods (like `island-model`): not listed, and only loaded when a mod that is on `requires` it. |
 | `experimental`, `recommended` | badges in the launcher. *Recommended* mods are on in the "Recommended" preset. |
 
 ### Settings
@@ -184,7 +186,7 @@ api.onDraw((px, w, h) => { … })  // draw on top of each presented frame (Uint3
 api.pack('pictures')             // a downloaded part (see "Large downloads"): { list(), has(path), read(path) } or null
 api.shared                       // an object all active mods share, to offer each other functions (e.g. shared.scrollIsland)
 api.shared.island                // the game's monthly sums: look(), D (what it saw), explain(building), forecast(kind, x, y, region, player)
-                                 // (from the built-in mod "island-model", use it from api.onLoad on)
+                                 // (add "requires": ["island-model"] to your mod.json; use it from api.onLoad on)
                                  // the Zoom mod offers islandCamera(rect): { k } or, zoomed out, { k, x, y } (scale, middle of the view), and showSquare(x, y)
 api.onInput((e) => consumed)     // see input before the game: { type, x, y, button, vk }; return true to swallow it
 api.redraw()     // present a new frame now (e.g. after your onDraw output changed)
@@ -255,6 +257,9 @@ api.file(path), api.text(path)            // files of the mod package
 api.onMessage((data) => …)                // data sent by the mod's script.js via api.toUI
 api.command(cmd, arg)                     // two whole numbers for the mod's script.js (api.onCommand)
 api.onKey((e) => handled)                 // keyboard events before the game; return true to keep them from the game
+api.press(code, key, ctrl)                // a key as if pressed on the keyboard, other mods see it first: api.press('KeyL', 'l')
+api.type(character)                       // a character for a text field of the game, also 'Enter' and 'Backspace'
+api.mods                                  // ids of the active mods
 api.overlay()                             // a <div> over the game (pointer-events: none) for your own HTML
 api.window({ title, width, side })      // a window in the game's style, moved by its title bar: { body, show(), hide(), toggle(), shown, title(s) }
 ```
