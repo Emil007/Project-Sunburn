@@ -16,6 +16,7 @@ export interface LoadContext {
   editForm(name: string, fn: (form: FormEditor) => void): boolean;
   dataSegment(): number;
   allocCode(hex: string): { sel: number; off: number };          // place code in a mod-owned code segment
+  hook(name: string, fn: () => void): { sel: number; off: number };   // code (a far call) that runs fn
   allocData(size: number): { sel: number; off: number; lin: number }; // zeroed memory for mod data
   readFile(path: string): Uint8Array | null;                      // read any game file (e.g. 'D:\\DATA\\DARSTELL.DAT')
 }
@@ -229,6 +230,7 @@ export class ModRuntime {
         const cb = this.codeBlock; const bytes = hex(h); const off = cb.top;
         mem.u8.set(bytes, cb.base + off); cb.top = (off + bytes.length + 15) & ~15; return { sel: cb.sel, off };
       },
+      hook: (name, fn) => { const fp = w.m.makeNativeProc(name, [], 'reg', () => { try { fn(); } catch (e: any) { this.log(`[${modId}] ${name}: ${e?.message || e}`); } }); return { sel: fp >>> 16, off: fp & 0xffff }; },
       allocData: (size) => { const b = mem.allocBlock(Math.max(16, size)); return { sel: b.sel, off: 0, lin: b.base }; },
       readFile: (p) => w.vfs.read(p),
       find: (h, seg) => {

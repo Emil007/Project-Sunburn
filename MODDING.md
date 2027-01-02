@@ -180,8 +180,9 @@ api.postKey(vk)  // send a key press to the game
 api.call(sel, off, args)  // call a far function of the game, e.g. api.call(seg.sel, 0x2bae, [[ptr32, 4]])
                           // args: [value, 2 or 4] pairs in Pascal order (pushed first to last); returns DX:AX as one number
 api.disk     // { list(dir), read(path), remove(path) } the game's C: drive (saves); changes are persisted
-api.setSpeed(f, ms)  // the player's speed factor 0.25 … 100 for the timers with interval ms (0: all timers under 500 ms)
-api.holdSpeed(f, ms) // hold the speed for a while (0 = stopped); holdSpeed(null) lets go and the player's speed is back
+api.shared.clock     // the game's calendar (add "requires": ["game-clock"] to your mod.json): hold(id, f) runs it f times as fast
+                     // (0 = stopped, Infinity = as fast as possible, null = let go), now(), onStep(fn): after every step
+api.setSpeed(f, ms), api.holdSpeed(f, ms)  // older and coarser: fire the game's timers with interval ms more often
 api.onDraw((px, w, h) => { … })  // draw on top of each presented frame (Uint32Array RGBA, w×h)
 api.pack('pictures')             // a downloaded part (see "Large downloads"): { list(), has(path), read(path) } or null
 api.shared                       // an object all active mods share, to offer each other functions (e.g. shared.scrollIsland)
@@ -211,6 +212,7 @@ api.onLoad((ctx) => {
   for (const h of hits) ctx.patch(h.seg, h.off + 4, '70 02', '00 05');   // expect (or null), replacement
   const b = ctx.read(h.seg, h.off, 6);                // Uint8Array
   const code = ctx.allocCode('b8 01 00 cb');          // {sel, off} of new far code (mov ax,1; retf)
+  const own = ctx.hook('MyHook', () => { … });       // {sel, off} of code that runs your function when the game calls it
   const data = ctx.allocData(256);                    // {sel, off, lin} zeroed memory
   const ds = api.mem.ds();                            // the game's data segment selector
   ctx.editForm('TGeldmenuform', (f) => {              // Delphi form resources (DFM)

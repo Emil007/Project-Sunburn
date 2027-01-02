@@ -36,6 +36,7 @@
   }
  ],
  "requires": [
-  "island-model"
+  "island-model",
+  "game-clock"
  ]
 }

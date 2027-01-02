@@ -138,9 +138,9 @@ the desktop app, between devices, and to or from the original game's `MAPS` fold
 * The game's own options (music track, volumes, game speed …) work as in the original.
 * **How the speeds fit together:** the game's own *Game Speed* slider (Options) sets how long a day
   lasts, from about a fifth of the normal speed to four times it. The speed buttons (▶ / ▶▶ / ▶▶▶)
-  multiply that by 1, 5 or 10. Fast-forward and *Freeze time* in the cheat menu take over only while they
-  run; afterwards your speed button choice is back. Fast-forward counts days, so a week is a week
-  whatever the slider says.
+  multiply that by 1, 5 or 10. Fast-forward in the cheat menu runs the calendar as fast as your computer can
+  (a year takes some ten seconds) and stops exactly on the day; *Freeze time* stops the clock. Afterwards your
+  speed button choice is back.
 * Game windows can be dragged by their title bar, as in the original.
 
 ### Cheats
@@ -252,7 +252,7 @@ What stays is the player around the game: fullscreen, scaling, volumes, the F10 
 | Gamepad controls *(recommended)* | Gamepad / Steam Deck controls, see above. |
 | Quality of life *(recommended)* | Scroll the island with the mouse wheel or by dragging with the right mouse button, optional edge scrolling. Scrolling always moves the island, also with the finance window in front or in building mode (the arrow keys too). On the overview map, drag with the right mouse button, and a right click glides there instead of jumping. |
 | Autosave *(recommended)* | Saves on the 1st of every in‑game month as `AUTOyymm` and keeps the newest 5 (adjustable). Load them like any other save. |
-| Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
+| Game speed *(recommended)* | Three buttons in front of the date: ▶ normal, ▶▶ five times, ▶▶▶ ten times as fast (**F5** / **F6** / **F7**, gamepad RB); **Pause** stops the clock. Only the calendar runs faster: days, building work, accounts and rivals. People, pictures, news and messages keep their pace, so it stays smooth and readable. The news and auctions stop the clock on the day they begin, and with the clock stopped you can still look around and build. |
 | Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
 | Island advisor *(recommended)* | **L**: point at any building to see why it is full or empty: its condition, road, location and price, the demand on the island, and whether enough visitors can arrive at all. For your own buildings it suggests the rent or price that earns the most, and it lists your emptiest ones (a click goes there). It can also colour the whole island by how good each place is, or every building by how full it is. It calculates with the game's own formulas. If you like, **automatic rent** sets the best rent once a month, for single buildings or for all; otherwise it only reads, and the game plays exactly as before. |
 | Smarter rivals | In the original, many computer players never build anything: they look for a harbour site inland, give up and wait for another island. The others build at random and run up debts. With this mod they pick a good place to start, work out what earns most before they build, set sensible rents and prices, mind their money and build roads where they need them. They get no extra money from it. Three levels: on *Easy* they are slow and make mistakes, on *Hard* they are fast and accurate. In our test games on a big island, they were worth about £0.8 million each after three years on *Easy*, £2.4 million on *Normal*, and £4.6 million after just over two years on *Hard*; in the original most were at zero or in debt. Off in the challenge of the week, so that everyone has the same rivals. |

@@ -37,7 +37,7 @@ await test('hidden helpers load only for the mods that ask for them, and before 
   for (const m of list.filter((x) => x.requires)) { applyPreset('original'); setEnabled(m.id, true); const on = ids(); assert.deepEqual([...on].sort(), [m.id, ...m.requires!].sort()); for (const r of m.requires!) assert(on.indexOf(r) < on.indexOf(m.id)); }
   applyPreset('original'); modState.enabled['island-model'] = true; assert.deepEqual(ids(), []);
 });
-await test('update from 1.18.0: players with mods keep the cheat menu and the scenarios', async () => { await old({ zoom: true, bugfixes: true }); assert.deepEqual(ids().sort(), ['bugfixes', 'cheats', 'scenarios', 'touch', 'zoom']); });
+await test('update from 1.18.0: players with mods keep the cheat menu and the scenarios', async () => { await old({ zoom: true, bugfixes: true }); assert.deepEqual(ids().sort(), ['bugfixes', 'cheats', 'game-clock', 'scenarios', 'touch', 'zoom']); });
 await test('update from 1.18.0: "Original" stays original', async () => {
   await old({ bugfixes: true, zoom: false }); assert.deepEqual(ids(), ['bugfixes']);
   setEnabled('zoom', true); await loadCatalogue(); assert(!ids().includes('cheats') && !ids().includes('scenarios'), 'and switching one mod on brings no others');

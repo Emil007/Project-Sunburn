@@ -1,9 +1,7 @@
 // Game speed buttons, drawn into the main window's info bar in front of the date (in the empty wood
 // plank), in the style of the game's own buttons, with a tooltip in the game's font.
-// Speed = the game's own 100 ms tick timer fires faster (the same thing the German release's hidden
-// Ctrl+Shift+Alt+N/M keys do by changing that timer's interval). Films and other timers keep their speed.
+// The speed itself is in the hidden mod "game-clock": only the calendar runs faster, people and pictures don't.
 const SPEEDS = [1, 5, 10];
-const TICK = 100; // interval of the game's tick timer (ms)
 const TIPS = api.lang === 'de'
   ? ['Normales Tempo', 'Schnell (5x)', 'Sehr schnell (10x)']
   : ['Normal speed', 'Fast (5x)', 'Very fast (10x)'];
@@ -123,7 +121,7 @@ api.onInput((e) => {
 
 // keyboard and gamepad (ui.js): 1 = choose a speed (0, 1, 2), 2 = pause / go on
 let lastSpeed = 0;
-function choose(p) { speed = p; if (p >= 0) lastSpeed = p; api.setSpeed(p < 0 ? 0 : SPEEDS[p], TICK); api.log(p < 0 ? 'paused' : `speed ${SPEEDS[p]}x`); api.redraw(); }
+function choose(p) { speed = p; if (p >= 0) lastSpeed = p; api.shared.clock?.base(p < 0 ? 0 : SPEEDS[p]); api.log(p < 0 ? 'paused' : `speed ${SPEEDS[p]}x`); api.redraw(); }
 api.onCommand((cmd, arg) => {
   if (cmd === 1 && arg >= 0 && arg < SPEEDS.length) choose(arg);
   if (cmd === 2) choose(speed < 0 ? lastSpeed : -1);

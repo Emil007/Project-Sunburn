@@ -154,16 +154,16 @@ function prices(day) {
     if (n.lodging && e.best) set(n.a + 18, Math.max(4, Math.round((n.rent + (e.best.ask - n.rent) * part) / 4) * 4)); else if (!n.lodging && e.bestPrice) set(n.a + 22, Math.max(1, Math.round(n.price + (e.bestPrice.price - n.price) * part)));
   }
 }
-// the hard ones also think faster: the game moves one rival on per step, this adds steps (never while it is busy)
-let steps = -1, owed = 0, busy = false;
-function hurry() {
-  if (!A || !L.extra || busy || last < 1 || api.shared.week) return; const u = api.win16.user; if (u.capture || u.tops.some((w) => w.style & 0x08000000 && w.style & 0x10000000 && w.cls && w.cls.name === 'THauptschirm')) return;
-  const now = r32(ds(A.steps)); if (steps < 0 || now < steps) { steps = now; return; } owed = Math.min(6, owed + (now - steps) * L.extra); steps = now;
-  busy = true; try { while (owed >= 1) { owed--; control(); api.call(A.go.sel, A.go.off, []); } } catch (e) { api.log('error: ' + e.message); owed = 0; } busy = false; steps = r32(ds(A.steps));
+// called after every step of the game's clock. The hard ones also think faster: the game moves one rival on every few
+// steps, this adds some.
+let steps = -1, owed = 0;
+function clockStep() {
+  if (!A) return; u8 = api.mem.u8; control(); if (!L.extra || last < 1 || api.shared.week) return;
+  const now = r32(ds(A.steps)); if (steps < 0 || now < steps) { steps = now; return; } owed = Math.min(6, owed + (now - steps) * L.extra);
+  while (owed >= 1) { owed--; control(); api.call(A.go.sel, A.go.off, []); } steps = r32(ds(A.steps));
 }
-for (const name of ['USER.GetMessage', 'USER.PeekMessage']) api.wrapApi(name, (args, orig) => { u8 = api.mem.u8; hurry(); return orig(args); });
 let last = -1;
-api.onTick(() => control());
+api.onLoad(() => api.shared.clock?.onStep(clockStep));
 function control() {
   if (!A || api.shared.week || !api.win16.user.tops.some((w) => w.style & 0x10000000 && w.cls && w.cls.name === 'THauptschirm')) return;
   u8 = api.mem.u8; const day = r32(ds(A.day)), n = Math.min(8, u8[ds(A.count)]), status = follow(A.status); if (!status || !follow(A.task)) return;

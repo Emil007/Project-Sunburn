@@ -9,5 +9,6 @@
  "description_de": "Behebt Fehler des Originals: das englische Musikstück „Floatin'“, das nicht spielte, schnelle Doppelklicks, die beim Bauen verloren gingen, Erdbeben, die bei offenen Nachrichten immer weiter Häuser zerstörten, Zelte und Stände, die neue Straßen nicht bemerkten, Landebahnen, die nach einer Schmierseifen-Sabotage für immer gefährlich blieben, Konkurrenten, deren Gebote bei teuren Auktionen unsinnig waren, Konkursmassen, die nie versteigert wurden, eine Uhr, die für immer stehen bleiben konnte, und das Szenario „Green Island“, das sein Startgeld verschwendete.",
  "script": "script.js",
  "recommended": true,
- "setting": true
+ "setting": true,
+ "priority": -100
 }

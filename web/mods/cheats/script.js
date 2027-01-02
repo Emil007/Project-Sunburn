@@ -7,7 +7,7 @@
 //    call the event's unlock routine directly for the next or for all pending ones
 //  - attractions: landmarks are sold at auctions (events of type 1); "next" makes the next auction
 //    start tomorrow, "all" puts every landmark into the Attractions build menu at its starting bid
-//  - time: fast-forward by speeding up the game clock, or stop the clock
+//  - time: fast-forward or stop the clock (the hidden mod "game-clock")
 //  - construction: every building site is a record with the days it still takes; the game's own
 //    "finish this building" routine is called for the player's sites (at once, or as they are placed)
 //  - rivals: a rival whose money is deeply negative goes bankrupt by the game's own rules
@@ -16,7 +16,6 @@
 const CMD = { MONEY: 1, FREEZE_MONEY: 2, KEEP_WIN: 3, NEXT_BUILDING: 4, ALL_BUILDINGS: 5, NEXT_AUCTION: 6, ALL_ATTRACTIONS: 7,
   SKIP_DAYS: 8, FREEZE_TIME: 9, BANKRUPT: 10, STATE: 11, STOP_FF: 12,
   FINISH_SITES: 13, INSTANT_BUILD: 14 };
-const FF_SPEED = 100;  // the game clock runs 100x as fast (the most the emulator keeps up with is about 40 days a second)
 const EV_SIZE = 0x34, TYPE_AUCTION = 1, TYPE_NEW_BUILDING = 6, CERTAIN = 1000000;
 const LANDMARK_PRICE = { 29: 120000, 30: 80000, 35: 1600000, 37: 1000000, 60: 3000000, 110: 500000, 108: 2000000, 125: 1200000, 126: 700000 };
 
@@ -195,22 +194,20 @@ function findMasked(pat) {
   }
   return -1;
 }
-// fast-forward: the game clock runs FF_SPEED times faster and the game skips most of its drawing.
-// News and auctions pause it (they run at normal speed, as in the game) and it goes on when they close.
+// fast-forward: the calendar runs as fast as the computer can, until the day is reached.
+// News and auctions stop the clock (as in the game), and it goes on when they close.
 function skipDays(n) {
   if (st.ff) return;
   st.ff = today() + n; st.ffPaused = false;
   if (st.freezeTime) st.freezeTime = false;
-  ffRun(true); send();
+  hold(); send();
 }
 // the speed is held while fast-forwarding or with frozen time; letting go returns to the speed the
 // player chose with the speed buttons (and the game's own Game Speed option applies throughout)
-function ffRun(on) { api.skipDrawing(on); api.holdSpeed(on ? FF_SPEED : st.freezeTime ? 0 : null, 100); }
+const hold = () => api.shared.clock?.hold('cheats', st.freezeTime ? 0 : st.ff ? Infinity : null);
 function stopFF() {
   if (!st.ff) return;
-  st.ff = 0; st.ffPaused = false; api.skipDrawing(false);
-  api.holdSpeed(st.freezeTime ? 0 : null, 100);
-  repaintAll(); send();
+  st.ff = 0; st.ffPaused = false; hold(); send();
 }
 function repaintAll() { const u = api.win16.user; for (const w of u.tops) if (w.style & 0x10000000) u.invalidate(w.h, null, true); api.redraw(); }
 // the game is over (the closing film and the results): fast-forward ends, or they would stay black
@@ -243,7 +240,7 @@ api.onCommand((cmd, arg) => {
     case CMD.NEXT_AUCTION: nextAuction(); break;
     case CMD.ALL_ATTRACTIONS: allAttractions(); break;
     case CMD.SKIP_DAYS: skipDays(arg); break;
-    case CMD.FREEZE_TIME: st.freezeTime = !!arg; if (!st.ff) api.holdSpeed(st.freezeTime ? 0 : null, 100); send(); break;
+    case CMD.FREEZE_TIME: st.freezeTime = !!arg; hold(); send(); break;
     case CMD.BANKRUPT: bankrupt(arg); break;
     case CMD.STATE: send(); break;
     case CMD.STOP_FF: stopFF(); break;
@@ -262,6 +259,8 @@ function send() {
   const j = JSON.stringify(s); if (j === lastSent) return; lastSent = j; api.toUI(s);
 }
 
+// exactly to the day
+api.onLoad(() => api.shared.clock?.onStep(() => { if (st.ff && A && today() >= st.ff) stopFF(); }));
 let n = 0;
 api.onTick(() => {
   if (!inGame()) return;
@@ -271,7 +270,7 @@ api.onTick(() => {
   if (st.instant && !queue.length && ownSites().length) later(() => { if (finishSites()) send(); });
   if (st.ff) {
     if (today() >= st.ff || ended()) stopFF();
-    else if (interrupted() !== st.ffPaused) { st.ffPaused = !st.ffPaused; ffRun(!st.ffPaused); if (st.ffPaused) repaintAll(); send(); }
+    else if (interrupted() !== st.ffPaused) { st.ffPaused = !st.ffPaused; send(); }
   }
   if (++n % (st.ff ? 3 : 20) === 0) send();
 });

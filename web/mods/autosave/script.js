@@ -65,11 +65,12 @@ function check() {
   const day = mem.r16(ds, DAYVAR);
   const counter = mem.r16(ds, COUNTER) + mem.r16(ds, COUNTER + 2) * 65536;
   if (day !== lastDay || counter !== lastCounter) {
-    // a month ended: the day of the month goes from 28..31 to 1 (starting a game goes 0 -> 1).
+    // a month ended: the day of the month got smaller (starting a game goes 0 -> 1). Fast-forward can
+    // move on a few days at once, so the new month may be some days old. Loading a game jumps further.
     // The day counter is updated a moment later than the day of the month, so take whichever
     // of counter / counter + 1 is the 1st of a month.
-    if (day === 1 && lastDay >= 28) {
-      const c1 = [counter, counter + 1].find((n) => new Date(Date.UTC(1996, 0, n)).getUTCDate() === 1) || counter + 1;
+    if (day >= 1 && day < lastDay && lastDay >= 20 && counter >= lastCounter && counter - lastCounter < 12) {
+      const first = counter - day + 1, c1 = [first, first + 1].find((n) => new Date(Date.UTC(1996, 0, n)).getUTCDate() === 1) || first + 1;
       const { y, m } = dateOf(c1, 1);
       pending = `AUTO${String(y % 100).padStart(2, '0')}${String(m).padStart(2, '0')}`;
       api.log(`new month (day counter ${counter}) -> ${pending}`);

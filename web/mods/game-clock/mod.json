@@ -1,0 +1,2 @@
+{ "id": "game-clock", "name": "Game clock", "version": "1.0", "author": "Project Sunburn", "hidden": true, "priority": -60, "script": "script.js",
+  "description": "Runs the game's calendar faster or stops it, for other mods (game speed, cheat menu, smarter rivals)." }
