@@ -1,5 +1,6 @@
 // UI thread: launcher, disc library (OPFS), renderer (WebGL2), audio, MIDI, input.
 import { renderAchievements } from './achievements';
+import { saveInfo, savePicture } from './savepic';
 import { initScenarios, renderScenarios, type Scenario } from './scenarios';
 import { downloadDisc, clearDownloads, setDownloadProxy } from './download';
 import { CTRL, CTRL_INTS, EV_BASE, EV_CAP, EV_SIZE, EVT, FRAME_MAX, CURSOR_MAX, WorkerMsg } from './proto';
@@ -214,7 +215,7 @@ async function manageSaves(lang: Lang) {
   const files = (await loadSaves(lang)).filter((f) => /(^|\\)MAPS\\[^\\]+\.MAP$/i.test(f.path));
   const info = new Map((await loadSaveInfo(lang)).map((f) => [f.path, f]));
   const box = document.createElement('div'); box.className = 'savelist';
-  const player = (d: Uint8Array) => { const n = d[0x46]; if (!n || n > 30) return ''; let s = ''; for (let i = 0; i < n; i++) { const c = d[0x47 + i]; if (c < 32) return ''; s += String.fromCharCode(c); } return s; };
+  const loc = settings.ui === 'de' ? 'de-DE' : 'en-GB', cash = (v: number) => (lang === 'en' ? '£' + Math.round(v * 4).toLocaleString(loc) : Math.round(v * 10).toLocaleString(loc) + ' DM');
   const close = () => { $('modal').hidden = true; };
   if (!files.length) box.textContent = t('savesNone');
   files.sort((a, b) => (info.get(b.path)?.mtime || 0) - (info.get(a.path)?.mtime || 0));
@@ -223,7 +224,10 @@ async function manageSaves(lang: Lang) {
     const when = info.get(f.path)?.mtime ? new Date(info.get(f.path)!.mtime).toLocaleString(settings.ui === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const row = document.createElement('div'); row.className = 'saverow';
     const meta = document.createElement('div'); meta.className = 'meta';
-    meta.innerHTML = `<b></b><span></span>`; meta.querySelector('b')!.textContent = name; meta.querySelector('span')!.textContent = [player(f.data), when, `${Math.round(f.data.length / 1024)} KB`].filter(Boolean).join(' · ');
+    const s = saveInfo(f.data), date = s.year ? new Date(Date.UTC(s.year, s.month! - 1, s.day)).toLocaleDateString(loc, { dateStyle: 'long', timeZone: 'UTC' }) : '';
+    meta.innerHTML = `<b></b><span></span><span></span>`; meta.querySelector('b')!.textContent = name; const [l1, l2] = meta.querySelectorAll('span');
+    l1.textContent = [date, s.money === undefined ? '' : cash(s.money), s.scenario].filter(Boolean).join(' · '); l2.textContent = [s.player, when].filter(Boolean).join(' · ');
+    const pic = savePicture(f.data); if (pic) { pic.className = 'pic'; row.append(pic); }
     const btn = (label: string, fn: () => void, cls = 'btn ghost small') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; return b; };
     row.append(meta,
       btn(t('savesDownload'), () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.data as BlobPart])); a.download = name + '.MAP'; document.body.append(a); a.click(); a.remove(); }),

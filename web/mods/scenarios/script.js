@@ -190,7 +190,9 @@ function look() {
   const u = api.win16.user, f = u.get(u.focus), typing = !!f && /Edit|Memo|ComboBox/i.test(f.cls.name); if (typing !== wasTyping) { wasTyping = typing; api.toUI({ typing }); }
   const day = today(); if (day !== lastDay) { lastDay = day; later(() => { if (S) { check(); tell(); } }); }
 }
-api.onSave(() => (S && phase === 'run' ? { scenario: S, done } : null), (data) => {
+// every save also gets the date and the money, for the list of saved games on the start page
+const now = () => { const c = ptr(A.calendar), m = M(); return { day: m.r8(c.sel, c.off + 4), month: m.r8(c.sel, c.off + 5), year: m.r16(c.sel, c.off + 6), money: r32(ds(), A.money + 4) }; };
+api.onSave(() => (A ? { now: now(), ...(S && phase === 'run' ? { scenario: S, done } : {}) } : null), (data) => {
   if (phase === 'start' || !A) return;      // the map of a scenario that is being started
   if (!data || !data.scenario) { stop(); return; }
   S = data.scenario; done = data.done || {}; run();

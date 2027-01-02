@@ -21,6 +21,8 @@ You need your own Holiday Island CD (English or German) as a disc image. No game
 
 <p align="center"><img src="docs/screenshots/advisor.png" alt="The island advisor explaining a hotel, with the island coloured by location" width="100%"><br><em>Island advisor: why a building is full or empty, and where the good places are (blue)</em></p>
 
+<p align="center"><img src="docs/screenshots/statistics.png" alt="The statistics window with the chart of all players, and the list of saved games with island pictures" width="100%"><br><em>Statistics for all players (F8), and the saved games with a picture of each island</em></p>
+
 <p align="center"><img src="docs/screenshots/free-art.png" alt="The same place with the disc's pictures and with the free ones" width="100%"><br><em>Free art: the same place with the pictures from the disc, and with the free ones</em></p>
 
 <p align="center"><img src="docs/screenshots/launcher.png" alt="The launcher with the disc library, the achievements and the mods" width="90%"><br><em>The launcher: your discs, mods, achievements and settings</em></p>
@@ -110,7 +112,10 @@ the emulator needs (`npm run serve` for a local test). The official build is at 
 Disc images are imported once into the browser's private storage (OPFS). Nothing is uploaded anywhere.
 
 ### Saves
-**Saves…** next to each disc lists your saved islands (player and date) to rename, delete or download one by one.
+**Saves…** next to each disc lists your saved islands with a picture of the island, the date in the game, your
+money, the player and the scenario, to rename, delete or download them one by one. Games saved with version
+1.15 or older show the picture, the player and the day you saved.
+
 Savegames (`MAPS\*.MAP`), high scores and other files the game writes are kept per language in private
 storage and restored on the next start. **Export saves** / **Import saves** next to each disc in the
 launcher move them as a `.zip` (or single `.MAP` files). The format is the game's own and the same in
@@ -226,9 +231,10 @@ next start.
 | Autosave *(recommended)* | Saves on the 1st of every in‑game month as `AUTOyymm` and keeps the newest 5 (adjustable). Load them like any other save. |
 | Game speed *(recommended)* | Three buttons in front of the date, drawn in the game's own style: ▶ normal, ▶▶ 5×, ▶▶▶ 10×, with tooltips. Keys F5 / F6 / F7, **Pause** stops the clock; gamepad RB steps through the speeds. |
 | Zoom *(recommended)* | Zoom out until you see the **whole island**, or in to see the art up close: **+** / **−** or **Ctrl + mouse wheel** step from the whole island over 1/8×, ¼× and ½× to 1×, 1.5×, 2× and 3×, towards the mouse pointer. **Tab** shows the whole island and goes back, **\*** on the number pad returns to 1×. Scrolling, clicking and building work at every size. The picture is painted by the game's own drawing routine, so it shows exactly what you would see there; the first look at the whole island takes a few seconds to fill in. |
-| Island advisor *(recommended)* | **L**: point at any building to see why it is full or empty: its condition, road, location and price, the demand on the island, and whether enough visitors can arrive at all. For your own buildings it suggests the rent that earns the most, and it lists your emptiest ones (a click goes there). It can also colour the whole island by how good each place is, or every building by how full it is. It calculates with the game's own formulas and only reads; the game plays exactly as before. |
+| Island advisor *(recommended)* | **L**: point at any building to see why it is full or empty: its condition, road, location and price, the demand on the island, and whether enough visitors can arrive at all. For your own buildings it suggests the rent that earns the most, and it lists your emptiest ones (a click goes there). It can also colour the whole island by how good each place is, or every building by how full it is. It calculates with the game's own formulas. If you like, **automatic rent** sets the best rent once a month, for single buildings or for all; otherwise it only reads, and the game plays exactly as before. |
 | Achievements *(recommended)* | 31 achievements, from the first finished building to winning every scenario, all nine landmarks and sixty years on one island. They pop up while you play; the list with your progress is on the start page. Cheats from the F9 menu switch them off until the next new island (fast-forward and frozen time are fine). Started from RecompLauncher, they also count in its *Recomp Achievements*. |
-| Rivals overview *(recommended)* | **F8**: every player with colour and money, and a chart of how the money developed during this session. Like the F9 cheat menu it is a window in the game's style that you can move by its title bar. |
+| Statistics *(recommended)* | **F8** compares all players: company value, money minus debts, guests, occupancy and reputation, as a table and as a chart over 1 year, 5 years or the whole game. It reads the history the game itself keeps (ten years), so it also works with older saves; what is older than that is kept in the saved game from now on. |
+| Undo *(recommended)* | **Ctrl + Z** takes back what you just built (buildings or roads, up to 20 steps and ten days back) for the full price. Felled palms don't come back. |
 | Free art and sound | A complete second look: new pictures, films, voices, sounds and music from the free (CC0) [Holiday Free Data](https://github.com/maci0/holiday-free-data) project. Choose for each what comes from your disc and what is free; the pictures can also be mixed (free island with the original windows, or the other way round). The parts are downloaded from the mod's card (pictures 8 MB, voices 9 MB, films 130–195 MB). Rules, prices, texts and saves stay as they are, so the free voices may word a news report differently from the text on screen. It also gives the small "RIP" versions films and voices. |
 | Skip intros | Skip the intro film and/or the flight to the island after Start. |
 | Custom SoundFont | Play the music with your own .sf2/.sf3. |

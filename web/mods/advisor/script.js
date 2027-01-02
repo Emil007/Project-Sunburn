@@ -3,7 +3,8 @@
 // Once a month the game works out how many guests each building gets. Its table DATA\ABRECHNE.DAT lists
 // what counts and how much. This script does the same sums for the building under the mouse pointer, from
 // the game's own memory, and tells the page (ui.js) what each factor does. It also colours the island by
-// how good a place is, or by how full the buildings are. It only reads; nothing in the game changes.
+// how good a place is, or by how full the buildings are. It only reads, except for "automatic rent": for the
+// buildings where the player switches it on, it sets the best rent once a month.
 const word = (b, i) => b[i] | (b[i + 1] << 8);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), div = (a, b) => Math.trunc(a / b);
 let A = null, money = { factor: 1, symbol: '' }, W = null, names = [], tables = null;
@@ -28,7 +29,7 @@ api.onLoad((ctx) => {
       lodgings: inAcc('lodgings', head('0c'), 9), islands: inAcc('islands', head('10'), 9), others: inAcc('others', head('36'), 9),
       world: inAcc('world', 'c4 3e ?? ?? 26 8a 85 9a 01', 2), players: inAcc('players', 'c4 3e ?? ?? 03 f8 26 8a 45 2f', 2),
       rules: inAcc('rules', '6b c0 14 c4 3e ?? ?? 03 f8 26 8b 45 08', 5), sizes: inAcc('sizes', 'c1 e0 04 c4 3e ?? ?? 03 f8 26 8b 45 06', 5),
-      prices: 0, places: at('places', '6b c0 7e c4 3e ?? ??', 5), input: inAcc('input', 'a0 ?? ?? 30 e4 31 d2 52 50 ff 36', 1),
+      day: at('day', 'c8 06 00 00 83 06 ?? ?? 01 83 16 ?? ?? 00 c6 46 ff 00', 6), places: at('places', '6b c0 7e c4 3e ?? ??', 5), input: inAcc('input', 'a0 ?? ?? 30 e4 31 d2 52 50 ff 36', 1),
     };
     W = weights(latin(ctx.readFile('D:\\DATA\\ABRECHNE.DAT')));
     tables = corners(latin(ctx.readFile('D:\\DATA\\DARSTELL.DAT')));
@@ -211,8 +212,24 @@ function tell() {
   const worst = D.list.filter((q) => q.owner === 1 && q.cap && q.full < 70 && !CLOSED.has(q.kind) && !(columnOf(q.kind, q.cls) >= 6 && !q.lodging)).sort((a, b) => a.full - b.full || b.cap - a.cap).slice(0, 6)
     .map((q) => { const e = explain(q); return e && { ...named(q), why: reason(q, e) }; }).filter(Boolean);
   const ex = n ? explain(n) : null, msg = { building: n ? named(n) : null, ex, why: ex && reason(n, ex), worst, own: D.list.filter((q) => q.owner === 1).length, money, mode };
+  msg.auto = { all: auto.all, here: !!n && auto.has(n) };
   const key = JSON.stringify(msg); if (key !== sent) { sent = key; api.toUI(msg); }
 }
+// ---- automatic rent ----
+const auto = { all: false, on: new Set(), off: new Set(), has: (n) => (auto.all ? !auto.off.has(n.x * 251 + n.y) : auto.on.has(n.x * 251 + n.y)) };
+const PART = 3;
+// The best rent is right only as long as the others keep theirs, and they move, too: going all the way at once
+// makes rents swing up and down. So it goes a part of the way, and only if that is worth it.
+const setRent = (n, e, all) => { if (!e?.best || (!all && e.best.gain < 0.04 * n.rent * Math.max(1, e.expect))) return; const u8 = D.u8, a = n.a + 18, d = e.best.ask - n.rent, v = all || Math.abs(d) <= 8 ? e.best.ask : Math.max(4, Math.round((n.rent + d / PART) / 4) * 4); u8[a] = v & 255; u8[a + 1] = v >> 8; u8[a + 2] = u8[a + 3] = 0; };
+// not all on the same day: what one building asks changes what is left for the others
+let rentDay = -1, nextRent = 0;
+api.onTick((now) => {
+  if (!A || now < nextRent || !(auto.all || auto.on.size)) return; nextRent = now + 100;
+  const m = api.mem, day = m.r16(m.ds(), A.day); if (day === rentDay || !look()) return;
+  const days = rentDay < 0 || day < rentDay ? 1 : Math.min(28, day - rentDay); rentDay = day;
+  for (const n of D.list) { const turn = (n.x * 7 + n.y * 3) % 28; if (!n.lodging || n.owner !== 1 || !n.cap || !auto.has(n)) continue; for (let i = 0; i < days; i++) if ((day - i) % 28 === turn) { setRent(n, explain(n)); break; } }
+});
+api.onSave(() => (auto.all || auto.on.size ? { all: auto.all, on: [...auto.on], off: [...auto.off] } : null), (d) => { auto.all = !!d?.all; auto.on = new Set(d?.on || []); auto.off = new Set(d?.off || []); rentDay = -1; sent = ''; });
 // the factor that costs the most guests
 function reason(n, e) {
   if (CLOSED.has(n.kind)) return 'closed';
@@ -228,6 +245,11 @@ function reason(n, e) {
 api.onCommand((cmd, arg) => {
   if (cmd === 1) { open = !!arg; sent = ''; next = 0; }
   if (cmd === 2) { mode = arg; layerAt = 0; api.redraw(); }
+  if (cmd === 4 && D && picked) {
+    const k = picked.x * 251 + picked.y, n = D.list.find((q) => q.x === picked.x && q.y === picked.y); const set = auto.all ? auto.off : auto.on; if (set.has(k)) set.delete(k); else set.add(k);
+    if (n && look() && auto.has(n)) { const q = D.list.find((t) => t.x === picked.x && t.y === picked.y); if (q) setRent(q, explain(q), true); } sent = ''; next = 0;
+  }
+  if (cmd === 5) { auto.all = !!arg; auto.on.clear(); auto.off.clear(); rentDay = -1; sent = ''; next = 0; }
   if (cmd === 3 && D) { picked = { x: arg >> 8, y: arg & 255 }; pointer = { x: -1, y: -1 }; sent = ''; next = 0; api.shared.showSquare?.(picked.x, picked.y); }
 });
 // the key L must not work while a name is being typed

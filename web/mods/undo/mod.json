@@ -1,0 +1,4 @@
+{ "id": "undo", "name": "Undo", "name_de": "Rückgängig", "version": "1.0", "author": "Project Sunburn", "category": "Gameplay",
+  "description": "Ctrl+Z takes back the last thing you built (buildings, roads, several steps if needed) for the full price, up to ten days later. Felled palms do not come back.",
+  "description_de": "Strg+Z nimmt zurück, was du zuletzt gebaut hast (Gebäude, Straßen, auch mehrere Schritte), zum vollen Preis und bis zu zehn Tage später. Gefällte Palmen kommen nicht wieder.",
+  "script": "script.js", "ui": "ui.js", "recommended": true }

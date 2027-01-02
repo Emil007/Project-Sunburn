@@ -174,3 +174,5 @@ footer { text-align: center; margin-top: auto; } footer a { color: var(--muted);
 .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; } .kinds > div { display: grid; gap: 4px; align-content: start; }
 .scnedit > .acts { margin-top: 18px; }
 #scnBar[hidden] { display: none; }
+.saverow { flex-wrap: wrap; } .saverow .pic { width: 132px; height: auto; border-radius: 6px; background: #408cd7; } .saverow .meta { min-width: 150px; }
+.dialog:has(.savelist) { max-width: 740px; }

@@ -7,8 +7,8 @@
  "category": "Gameplay",
  "priority": 60,
  "recommended": true,
- "description": "L shows why the building under the mouse pointer is full or empty: condition, road, place, price, demand and how many visitors can arrive. It also suggests the rent that earns the most, lists your emptiest buildings, and can colour the island by how good each place is. The sums are the game's own; nothing in the game changes.",
- "description_de": "L zeigt, warum das Gebäude unter dem Mauszeiger voll oder leer ist: Zustand, Straße, Lage, Preis, Nachfrage und wie viele Gäste anreisen können. Dazu die Miete, die am meisten einbringt, eine Liste deiner leersten Gebäude und die Insel eingefärbt nach guten und schlechten Lagen. Gerechnet wird wie im Spiel; am Spiel selbst ändert sich nichts.",
+ "description": "L shows why the building under the mouse pointer is full or empty: condition, road, place, price, demand and how many visitors can arrive. It also suggests the rent that earns the most, lists your emptiest buildings, and can colour the island by how good each place is. The sums are the game's own. Automatic rent (optional) sets the best rent every month, for one building or all of them.",
+ "description_de": "L zeigt, warum das Gebäude unter dem Mauszeiger voll oder leer ist: Zustand, Straße, Lage, Preis, Nachfrage und wie viele Gäste anreisen können. Dazu die Miete, die am meisten einbringt, eine Liste deiner leersten Gebäude und die Insel eingefärbt nach guten und schlechten Lagen. Gerechnet wird wie im Spiel. Auf Wunsch stellt die automatische Miete jeden Monat die beste Miete ein, für ein Gebäude oder alle.",
  "script": "script.js",
  "ui": "ui.js"
 }

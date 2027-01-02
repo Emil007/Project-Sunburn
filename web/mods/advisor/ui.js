@@ -23,6 +23,8 @@ const T = de ? {
     choice: 'The island has too few restaurants and shops in this price range.', reputation: 'The reputation is poor.', ads: 'More advertising would help.', guests: 'Too few guests for so many places of this kind.', class: 'Too few guests in this price range.', arrivals: 'Not enough guests can get here. Build or extend an airport or harbour.', closed: 'Nothing is on here at the moment.',
     leisure: 'The island lacks leisure attractions.', sport: 'The island lacks sport.', nature: 'The island lacks parks.', power: 'The island needs more power.', water: 'The island needs more sewage plants.', waste: 'The island needs more garbage dumps.', green: 'The island is too bare. Plant palms.' },
 };
+const R = de ? { here: 'Miete hier automatisch', all: 'Automatische Miete für alle Häuser und Hotels', note: 'Jedes bekommt einmal im Monat die beste Miete.' } : { here: 'Automatic rent here', all: 'Automatic rent for all houses and hotels', note: 'Each gets its best rent once a month.' };
+const tick = (text, on, fn) => { const i = el('input', { type: 'checkbox', checked: on, onchange: fn }); return el('label', { className: 'tick' }, i, text); };
 const win = api.window({ title: T.title, width: 340, side: 'right' }), panel = win.body;
 const css = document.createElement('style'); css.id = 'hi-adv-css'; document.getElementById('hi-adv-css')?.remove();
 css.textContent = `
@@ -35,6 +37,7 @@ css.textContent = `
 .hi-adv .full { height: 12px; margin: 4px 8px; background: rgba(0,0,0,.2); } .hi-adv .full i { display: block; height: 100%; }
 .hi-adv .row { display: flex; gap: 6px; margin: 4px 8px; } .hi-adv .row button { flex: 1; } .hi-adv .row .on { outline: 2px solid #1d1206; outline-offset: -3px; }
 .hi-adv .key { height: 8px; margin: 2px 8px 0; background: linear-gradient(90deg, rgb(215,30,40), rgb(255,225,60), rgb(30,90,235)); } .hi-adv .ends { display: flex; justify-content: space-between; margin: 0 8px; font-size: 11px; }
+.hi-adv .tick { display: flex; gap: 6px; align-items: center; margin: 4px 8px; font-size: 12px; cursor: pointer; }
 .hi-adv .w { display: block; width: calc(100% - 16px); margin: 3px 8px 0; text-align: left; font-weight: normal; font-size: 12px; } .hi-adv .w small { display: block; font-size: 11px; }`;
 document.head.appendChild(css); panel.classList.add('hi-adv');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -56,6 +59,7 @@ function building(b, e, why) {
   const f = last.money.factor, ask = b.lodging ? e.ask / 4 * f : e.ask * f, fair = b.lodging ? Math.round(e.fair / 4) * f : e.fair * f;
   out.push(el('p', { textContent: `${b.lodging ? T.rent : T.price}: ${cash(ask)}${b.lodging ? ' ' + T.week : ''}, ${T.fair}: ${cash(fair)}` }));
   if (e.best && b.owner === 1) out.push(el('p', { textContent: `${T.best}: ${cash(e.best.ask / 4 * f)} (${e.best.full} % ${T.full})` }));
+  if (b.lodging && b.owner === 1) out.push(tick(R.here, last.auto?.here, () => api.command(4, 0)));
   out.push(el('h3', { className: 'inset', textContent: T.worth }), ...e.worth.map(factor), el('h3', { className: 'inset', textContent: T.demand }), ...e.demand.map(factor), factor(['price', e.price]));
   if (b.lodging && e.short) out.push(el('p', { textContent: T.arrivals(e.seats, e.asked) }));
   const lacks = Object.entries(e.island).filter((q) => q[1] < -0.04).sort((p, q) => p[1] - q[1]).map((q) => T.i[q[0]]);
@@ -69,7 +73,7 @@ function render() {
     el('h3', { className: 'inset', textContent: T.colours }), el('div', { className: 'row' }, pick(0, T.off), pick(1, T.places), pick(2, T.full2)),
     ...(mode ? [el('div', { className: 'key' }), el('div', { className: 'ends' }, el('span', { textContent: mode === 1 ? T.bad : '0 %' }), el('span', { textContent: mode === 1 ? T.good : '100 %' }))] : []),
     ...(last.building ? building(last.building, last.ex, last.why) : [el('p', { textContent: T.hint })]),
-    ...(last.own ? [el('h3', { className: 'inset', textContent: T.worst }), ...(last.worst.length ? last.worst.map((w) => el('button', { className: 'w', onclick: () => api.command(3, (w.x << 8) | w.y) }, el('b', { textContent: `${w.name}: ${w.full} %` }), el('small', { textContent: T.why[w.why] }))) : [el('p', { textContent: T.allFull })])] : []));
+    ...(last.own ? [tick(R.all, last.auto?.all, (e) => api.command(5, e.target.checked ? 1 : 0)), ...(last.auto?.all ? [el('p', { style: 'font-size:11px', textContent: R.note })] : []), el('h3', { className: 'inset', textContent: T.worst }), ...(last.worst.length ? last.worst.map((w) => el('button', { className: 'w', onclick: () => api.command(3, (w.x << 8) | w.y) }, el('b', { textContent: `${w.name}: ${w.full} %` }), el('small', { textContent: T.why[w.why] }))) : [el('p', { textContent: T.allFull })])] : []));
 }
 api.onMessage((d) => { if (d.keys) { keys = d.keys; return; } last = d; if (win.shown) render(); });
 function toggle() { const on = win.toggle(); api.command(1, on ? 1 : 0); if (on) render(); }
