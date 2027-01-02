@@ -183,6 +183,8 @@ api.holdSpeed(f, ms) // hold the speed for a while (0 = stopped); holdSpeed(null
 api.onDraw((px, w, h) => { … })  // draw on top of each presented frame (Uint32Array RGBA, w×h)
 api.pack('pictures')             // a downloaded part (see "Large downloads"): { list(), has(path), read(path) } or null
 api.shared                       // an object all active mods share, to offer each other functions (e.g. shared.scrollIsland)
+api.shared.island                // the game's monthly sums: look(), D (what it saw), explain(building), forecast(kind, x, y, region, player)
+                                 // (from the built-in mod "island-model", use it from api.onLoad on)
                                  // the Zoom mod offers islandCamera(rect): { k } or, zoomed out, { k, x, y } (scale, middle of the view), and showSquare(x, y)
 api.onInput((e) => consumed)     // see input before the game: { type, x, y, button, vk }; return true to swallow it
 api.redraw()     // present a new frame now (e.g. after your onDraw output changed)

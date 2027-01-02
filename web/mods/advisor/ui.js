@@ -2,7 +2,7 @@
 const de = api.lang === 'de';
 const T = de ? {
   title: 'Inselberater', none: 'Starte oder lade ein Spiel.', hint: 'Zeig auf ein Gebäude, um zu sehen, warum es voll oder leer ist.', you: 'du',
-  guests: 'Gäste', users: 'Besucher', next: 'bald etwa', worth: 'Was es den Gästen wert ist', demand: 'Nachfrage', rent: 'Miete', price: 'Preis pro Gast', week: 'pro Woche', fair: 'angemessen', best: 'Beste Miete', full: 'voll',
+  guests: 'Gäste', users: 'Besucher', next: 'bald etwa', worth: 'Was es den Gästen wert ist', demand: 'Nachfrage', rent: 'Miete', price: 'Preis pro Gast', week: 'pro Woche', fair: 'angemessen', best: 'Beste Miete', bestPrice: 'Bester Preis pro Gast', full: 'voll',
   lacks: 'Der Insel fehlt', lacksNothing: 'Der Insel fehlt nichts.', arrivals: (a, b) => `Anreise: Platz für ${a} Gäste, ${b} wollen kommen`,
   colours: 'Insel einfärben', off: 'Aus', places: 'Lage', full2: 'Auslastung', bad: 'schlecht', good: 'gut', worst: 'Deine leersten Gebäude', allFull: 'Alle deine Gebäude sind gut besucht.',
   sharedText: (n, c) => `Wird von der ganzen Insel genutzt: ${n} Gäste, Platz für ${c}.`,
@@ -13,7 +13,7 @@ const T = de ? {
     leisure: 'Auf der Insel fehlen Freizeitangebote.', sport: 'Auf der Insel fehlen Sportangebote.', nature: 'Auf der Insel fehlen Parks.', power: 'Die Insel braucht mehr Strom.', water: 'Die Insel braucht mehr Kläranlagen.', waste: 'Die Insel braucht mehr Müllkippen.', green: 'Die Insel ist zu kahl. Pflanze Palmen.' },
 } : {
   title: 'Island advisor', none: 'Start or load a game.', hint: 'Point at a building to see why it is full or empty.', you: 'you',
-  guests: 'guests', users: 'visitors', next: 'soon about', worth: 'What it is worth to guests', demand: 'Demand', rent: 'Rent', price: 'Price per guest', week: 'a week', fair: 'fair', best: 'Best rent', full: 'full',
+  guests: 'guests', users: 'visitors', next: 'soon about', worth: 'What it is worth to guests', demand: 'Demand', rent: 'Rent', price: 'Price per guest', week: 'a week', fair: 'fair', best: 'Best rent', bestPrice: 'Best price per guest', full: 'full',
   lacks: 'The island lacks', lacksNothing: 'The island lacks nothing.', arrivals: (a, b) => `Arrivals: room for ${a} guests, ${b} want to come`,
   colours: 'Colour the island', off: 'Off', places: 'Location', full2: 'Occupancy', bad: 'poor', good: 'good', worst: 'Your emptiest buildings', allFull: 'All your buildings are doing well.',
   sharedText: (n, c) => `Used by the whole island: ${n} guests, room for ${c}.`,
@@ -61,6 +61,7 @@ function building(b, e, why) {
   if (e.best && b.owner === 1) out.push(el('p', { textContent: `${T.best}: ${cash(e.best.ask / 4 * f)} (${e.best.full} % ${T.full})` }));
   if (b.lodging && b.owner === 1) out.push(tick(R.here, last.auto?.here, () => api.command(4, 0)));
   out.push(el('h3', { className: 'inset', textContent: T.worth }), ...e.worth.map(factor), el('h3', { className: 'inset', textContent: T.demand }), ...e.demand.map(factor), factor(['price', e.price]));
+  if (e.bestPrice && b.owner === 1) out.push(el('p', { textContent: `${T.bestPrice}: ${cash(e.bestPrice.ask * f)}` }));
   if (b.lodging && e.short) out.push(el('p', { textContent: T.arrivals(e.seats, e.asked) }));
   const lacks = Object.entries(e.island).filter((q) => q[1] < -0.04).sort((p, q) => p[1] - q[1]).map((q) => T.i[q[0]]);
   out.push(el('p', { textContent: lacks.length ? `${T.lacks}: ${lacks.join(', ')}.` : T.lacksNothing }));

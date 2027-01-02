@@ -1,0 +1,10 @@
+{
+ "id": "island-model",
+ "name": "Island model",
+ "version": "1.0",
+ "author": "Project Sunburn",
+ "hidden": true,
+ "priority": -50,
+ "description": "The game's own monthly sums, for other mods (island advisor, smarter rivals).",
+ "script": "script.js"
+}

@@ -143,12 +143,12 @@ function showLand() {
 const LATER = [17, 18, 38, 39, 55, 56, 66, 67, 68, 62, 69, 70, 44, 46, 48, 50, 100, 104];
 // from now on the scenario counts: the game looks every month whether it is over, not only in January
 function run() {
-  phase = 'run'; api.shared.scenario = S.name; flag(0, 1); flag(2, 0); flag(4, 0);
+  phase = 'run'; api.shared.scenario = S.name; api.shared.week = S.week || null; flag(0, 1); flag(2, 0); flag(4, 0);
   const m = M(), a = m.lin(m.seg(A.jan.seg), A.jan.off + 2); if (m.u8[a] === 0x75) { m.u8[a] = 0x90; m.u8[a + 1] = 0x90; }
   lastDay = -1; tell(true);
 }
 function stop() {
-  if (!S) return; S = null; phase = ''; progress = null; api.shared.scenario = null; flag(0, 0); flag(4, 0);
+  if (!S) return; S = null; phase = ''; progress = null; api.shared.scenario = api.shared.week = null; flag(0, 0); flag(4, 0);
   const m = M(), a = m.lin(m.seg(A.jan.seg), A.jan.off + 2); if (m.u8[a] === 0x90) { m.u8[a] = 0x75; m.u8[a + 1] = 0x11; }
   api.toUI({ scenario: null });
 }
@@ -196,7 +196,7 @@ api.onTick((now) => { if (A && now >= next) { next = now + 300; look(); } });
 function look() {
   if (shown('TStartform')) {
     if (S && phase === 'run') stop();
-    if (pending && !phase) { S = pending; pending = null; phase = 'start'; later(press); }
+    if (pending && !phase) { S = pending; pending = null; phase = 'start'; api.shared.week = S.week || null; later(press); }
     return;
   }
   if (!S) return;
